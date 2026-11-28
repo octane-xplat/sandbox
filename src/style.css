@@ -1,113 +1,107 @@
-/* This starter leaves the optional UI chrome stylesheet out. Define this
- * app's palette here; the required tokens.css supplies layout structure. */
-
-:root,
-.ns-root {
-	--color-primary: #171717;
-	--color-onprimary: #fafafa;
-	--color-surface: #ffffff;
-	--color-text: #0a0a0a;
-}
-
-.dark,
-.ns-dark {
-	--color-primary: #ededed;
-	--color-onprimary: #171717;
-	--color-surface: #0a0a0a;
-	--color-text: #ededed;
-}
-
 body {
-	margin: 0;
-	font-family: system-ui, sans-serif;
-	background-color: var(--color-surface);
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background-color: #141826;
 }
 
-/* System-dark before JS mounts — no white flash. .app.light below is the
- * manual override back. */
-@media (prefers-color-scheme: dark) {
-	:root {
-		--color-primary: #ededed;
-		--color-onprimary: #171717;
-		--color-surface: #0f172a;
-		--color-text: #f8fafc;
-	}
-	body {
-		background-color: var(--color-surface);
-	}
+.tour-safe-area {
+  background-color: #141826;
 }
 
-/* Manual light override when the system is dark (JS adds .light). */
-.app.light {
-	--color-primary: #171717;
-	--color-onprimary: #fafafa;
-	--color-surface: #ffffff;
-	--color-text: #111827;
+.tour-scroll {
+  flex: 1;
 }
 
-.app {
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 20px;
-	background-color: var(--color-surface);
-	color: var(--color-text);
+.tour {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background-color: #141826;
 }
 
-.app Text {
-	color: var(--color-text);
+.tour-heading {
+  color: #f7f7fa;
+  font-size: 27px;
+  font-weight: bold;
 }
 
-.title {
-	font-size: 28px;
-	font-weight: bold;
+.tour-preview {
+  height: 230px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f0ede8;
+  border-radius: 18px;
 }
 
-.muted {
-	opacity: 0.65;
+.tour-preview-image {
+  width: 186px;
+  height: 186px;
 }
 
-.counter {
-	align-items: center;
-	gap: 24px;
+.tour-preview Text {
+  color: #393f55;
 }
 
-.count {
-	font-size: 32px;
-	font-weight: bold;
-	min-width: 48px;
-	text-align: center;
+.tour-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.btn {
-	background-color: var(--color-primary);
-	color: var(--color-onprimary);
-	padding: 10px 20px;
-	border-radius: 10px;
-	corner-shape: squircle;
-	font-size: 20px;
+.tour-title {
+  color: #f7f7fa;
+  font-size: 21px;
+  font-weight: bold;
 }
 
-.chip {
-	background-color: var(--color-primary);
-	color: var(--color-onprimary);
-	padding: 6px 14px;
-	border-radius: 14px;
-	corner-shape: squircle;
-	font-size: 14px;
+.tour-muted,
+.tour-status {
+  color: #b5bfd7;
+  font-size: 13px;
 }
 
-.vx-list {
-	flex-direction: row;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 8px;
-	max-width: 420px;
-	flex-grow: 0;
+.tour-section {
+  color: #f7f7fa;
+  font-size: 16px;
+  font-weight: bold;
 }
 
-.link {
-	opacity: 0.7;
+.tour-row {
+  gap: 8px;
+}
+
+.tour-primary,
+.tour-sample {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 6px;
+  justify-content: center;
+  align-items: center;
+  background-color: #232a41;
+  border-radius: 10px;
+}
+
+.tour-selected {
+  background-color: #38477b;
+}
+
+.tour-primary {
+  background-color: #bec9ff;
+}
+
+.tour-primary-text,
+.tour-button-text {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.tour-primary-text {
+  color: #1c254b;
+}
+
+.tour-button-text {
+  color: #f7f7fa;
 }

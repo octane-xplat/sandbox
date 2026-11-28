@@ -1,11 +1,17 @@
-# Octane Xplat Sandbox
+# FastLottie Tour
 
-A small playground for trying [Octane Xplat](https://octane-xplat.goddardai.org/).
-Clone it, change the starter screen, and experiment. This is a sandbox, so
-experiments may change or disappear.
+An Android playback tour built with Octane Xplat and NativeScript. Choose
+the Airbnb heart, Google wave, or either Telegram sticker. Use Play/Pause
+to hold or resume the current frame, and turn Loop off to play through
+to the end. Web and iOS show the sample catalog and Android playback
+requirement.
 
-Scaffolded with the official `create-octane-xplat` creator, with web, iOS, and
-Android enabled. The starter includes a counter and a light/dark theme toggle.
+Build with `pnpm build:android --no-hmr --device SERIAL`. The Android app ID
+is `org.octanexplat.fastlottietour`. The background worker renders a
+144 × 144 preview with a 30 updates-per-second target. The player keeps at
+most one frame request in flight and uses elapsed time to skip late frames.
+
+[Original animation sources, renderer pin, and bundled notices](App_Resources/Android/src/main/assets/fast-lottie/ATTRIBUTION.md)
 
 ## Run in your browser
 
@@ -31,8 +37,7 @@ Install [Node.js](https://nodejs.org/) 22.22.2 or later and
    pnpm dev
    ```
 
-Open the local address printed in the terminal. Try the counter, then edit
-`src/App.tsrx` and save to try a change. Shared styles live in `src/style.css`.
+Open the local address printed in the terminal to browse the sample catalog.
 Press Ctrl+C in the terminal to stop the server.
 
 If installation fails, resolve the error before starting the server. The
@@ -51,7 +56,7 @@ pnpm test:links
 pnpm build
 ```
 
-The web test checks the counter using a simulated browser document (jsdom).
+The web test checks sample selection using a simulated browser document (jsdom).
 It does not check layout or phone behavior. The build command produces the
 web app; it does not compile iOS or Android.
 

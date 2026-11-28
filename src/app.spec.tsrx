@@ -71,18 +71,16 @@ function FetchLabel(props: { fail?: boolean }) @{
   <Text>{'fetch: ' + state}</Text>
 }
 
-describe('starter app on device', () => {
-  it('mounts, reacts to a tap, and unmounts cleanly', async () => {
+describe('tour app on device', () => {
+  it('selects a sample and unmounts cleanly', async () => {
     const { view, host, unmount } = await mountXplat(App)
+    const sticker = findByTestId(view, 'tour.sample.sticker-2')
+    const current = findByTestId<TextInputView>(view, 'tour.current-sample')
 
-    const increment = findByTestId(view, 'counter.increment')
-    const count = findByTestId<TextInputView>(view, 'counter.value')
-
-    expect(increment?.isLoaded, 'counter.increment resolves to a loaded native view').toBe(true)
-
-    await tap(increment!)
-    await waitUntil(() => count?.text === '1', {
-      message: 'tap did not reach the increment Pressable',
+    expect(sticker?.isLoaded, 'sample button resolves to a loaded native view').toBe(true)
+    await tap(sticker!)
+    await waitUntil(() => current?.text === 'Telegram sticker 2', {
+      message: 'the selected sample title did not change',
     })
 
     await unmount()

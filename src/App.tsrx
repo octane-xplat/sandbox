@@ -1,85 +1,91 @@
 import { useState } from 'octane'
-import {
-  View,
-  HStack,
-  Text,
-  Pressable,
-  ScrollableArea,
-  SafeArea,
-  useColorScheme,
-} from '@octane-xplat/ui'
+import { HStack, Pressable, SafeArea, ScrollableArea, Text, View } from '@octane-xplat/ui'
+import { Player } from './fast-lottie/Player.tsrx'
+import { rendererRevision, samples, type PlayerStatus, type Sample } from './fast-lottie/samples'
 
-import { storage } from '@octane-xplat/platform'
+const statusLabels: Record<PlayerStatus, string> = {
+  loading: 'Loading animation…',
+  ready: '',
+  finished: 'Finished',
+  unavailable: 'Android preview',
+  error: 'Could not load the animation',
+}
 
-const FEATURES = [
-  'shared components',
-  'platform leaves (.web / .mobile)',
-  'design tokens + dark mode',
-  'native navigation',
-]
+export function App() {
+  const [sample, setSample] = useState<Sample>(samples[0])
+  const [playing, setPlaying] = useState(true)
+  const [loop, setLoop] = useState(true)
+  const [status, setStatus] = useState<PlayerStatus>('loading')
+  const canPlay = status !== 'unavailable' && status !== 'error'
+  const playLabel = playing ? 'Pause' : 'Play'
 
-/** Every element here compiles for web AND for NativeScript iOS/Android —
- *  the same file, no branches. Platform divergence lives in leaf files
- *  (.web.tsrx / .mobile.tsrx), never inside a component. */
-export function App() @{
-  const [count, setCount] = useState(0)
-  // null = follow the system until the user chooses a mode.
-  const [override, setOverride] = useState<boolean | null>(() => {
-    const saved = storage.getString('theme-preference')
+  function updateStatus(next: PlayerStatus) {
+    setStatus(next)
+    if (next === 'finished') {
+      setPlaying(false)
+    }
+  }
 
-    return saved === 'light' ? false : saved === 'dark' ? true : null
-  })
-
-  const scheme = useColorScheme()
-  const dark = override ?? scheme === 'dark'
-
-  <SafeArea>
-    <View className={['app', dark ? 'dark' : 'light']}>
-      <Text className="title">octane-xplat</Text>
-      <Text className="muted">one codebase — web · iOS · android</Text>
-
-      <HStack className="counter">
-        <Pressable
-          testID="counter.decrement"
-          accessibilityLabel="Decrease count"
-          className="btn"
-          onPress={() => setCount(count - 1)}
-        >
-          <Text>−</Text>
-        </Pressable>
-        <Text testID="counter.value" className="count">
-          {count}
-        </Text>
-        <Pressable
-          testID="counter.increment"
-          accessibilityLabel="Increase count"
-          className="btn"
-          onPress={() => setCount(count + 1)}
-        >
-          <Text>+</Text>
-        </Pressable>
-      </HStack>
-
-      <ScrollableArea>
-        {FEATURES.map((f) => (
-          <Text className="chip">{f}</Text>
-        ))}
-      </ScrollableArea>
-
+  function sampleButton(option: Sample) {
+    return (
       <Pressable
-        testID="settings.toggle-theme"
-        className="link"
-        onPress={() => {
-          const next = !dark
-
-          storage.setString('theme-preference', next ? 'dark' : 'light')
-          setOverride(next)
-        }}
+        key={option.id}
+        className={['tour-sample', option === sample && 'tour-selected']}
+        testID={`tour.sample.${option.id}`}
+        accessibilityLabel={option.title}
+        onPress={() => setSample(option)}
       >
-        <Text>
-          {dark ? 'light' : 'dark'} mode (system: {scheme})
-        </Text>
+        <Text className="tour-button-text">{option.title}</Text>
       </Pressable>
-    </View>
-  </SafeArea>
+    )
+  }
+
+  return (
+    <SafeArea className="tour-safe-area">
+      <ScrollableArea className="tour-scroll">
+        <View className="tour">
+          <Text className="tour-heading">FastLottie Tour</Text>
+
+          <View className="tour-preview">
+            <Player sample={sample} playing={playing} loop={loop} onStatus={updateStatus} />
+          </View>
+
+          <View className="tour-caption">
+            <Text className="tour-title" testID="tour.current-sample">{sample.title}</Text>
+            <Text className="tour-muted">{`${sample.source} · ${sample.format}`}</Text>
+          </View>
+
+          <HStack className="tour-row">
+            <Pressable
+              className="tour-primary"
+              testID="tour.playback"
+              accessibilityLabel={playLabel}
+              disabled={!canPlay}
+              onPress={() => setPlaying(!playing)}
+            >
+              <Text className="tour-primary-text">{playLabel}</Text>
+            </Pressable>
+            <Pressable
+              className={['tour-sample', loop && 'tour-selected']}
+              testID="tour.loop"
+              accessibilityLabel={loop ? 'Loop on' : 'Loop off'}
+              disabled={!canPlay}
+              onPress={() => setLoop(!loop)}
+            >
+              <Text className="tour-button-text">{loop ? 'Loop on' : 'Loop off'}</Text>
+            </Pressable>
+          </HStack>
+          <Text className="tour-status" testID="tour.status">
+            {statusLabels[status] || (playing ? 'Playing' : 'Paused')}
+          </Text>
+
+          <Text className="tour-section">Samples</Text>
+          <HStack className="tour-row">{sampleButton(samples[0])}{sampleButton(samples[1])}</HStack>
+          <HStack className="tour-row">{sampleButton(samples[2])}{sampleButton(samples[3])}</HStack>
+
+          <Text className="tour-muted">{`FastLottie renderer · ${rendererRevision.slice(0, 7)} · Apache 2.0`}</Text>
+        </View>
+      </ScrollableArea>
+    </SafeArea>
+  )
 }
