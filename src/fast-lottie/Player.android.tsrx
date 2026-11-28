@@ -1,15 +1,16 @@
 /** @jsxImportSource @octane-xplat/jsx */
-import { Application, type Placeholder } from '@nativescript/core'
+import { Application, type ContentView } from '@nativescript/core'
 import { useEffect, useRef } from 'octane'
 import { AndroidPlayback } from './playback.android'
 import type { PlayerProps } from './samples'
 
 export function Player(props: PlayerProps) {
+  const imageView = useRef<android.widget.ImageView | null>(null)
   const player = useRef<AndroidPlayback | null>(null)
 
   useEffect(() => {
     player.current?.update(props)
-  }, [props.sample, props.playing, props.loop])
+  }, [props.sample, props.sceneLabel, props.playing, props.loop])
 
   useEffect(() => {
     const suspend = () => player.current?.setActive(false)
@@ -24,23 +25,34 @@ export function Player(props: PlayerProps) {
     }
   }, [])
 
-  return <placeholder
-    className="tour-preview-image"
+  return <contentview
+    className={props.sceneLabel ? 'list-preview-image' : 'tour-preview-image'}
     accessibilityLabel={props.sample.title + ' animation'}
-    onCreatingView={(event) => {
-      const { context } = event as unknown as { context: android.content.Context }
-      event.view = new android.widget.ImageView(context)
-    }}
     onLoaded={(event) => {
-      if (player.current) {
+      if (imageView.current) {
         return
       }
-      const host = event.object as unknown as Placeholder
-      player.current = new AndroidPlayback(host.nativeViewProtected, props)
+      const host = event.object as unknown as ContentView
+      const container = host.nativeViewProtected as android.view.ViewGroup
+      const view = new android.widget.ImageView(container.getContext())
+      container.addView(view, -1, -1)
+      imageView.current = view
+      try {
+        player.current = new AndroidPlayback(view, props)
+      } catch (error) {
+        console.error('[FastLottieTour] error ' + String(error))
+        props.onStatus('error')
+      }
     }}
     onUnloaded={() => {
       player.current?.close()
       player.current = null
+      const view = imageView.current
+      if (view) {
+        const parent = view.getParent() as android.view.ViewGroup | null
+        parent?.removeView(view)
+        imageView.current = null
+      }
     }}
   />
 }

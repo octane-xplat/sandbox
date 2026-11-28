@@ -1,6 +1,6 @@
 import '../../third-party/fast-lottie/fastlottie_worker_v5.js'
 
-type UpstreamReply = [0, number, unknown, Uint8Array] | [number, ...unknown[]]
+type UpstreamReply = [0, number, unknown, Uint8Array, boolean] | [number, ...unknown[]]
 type WorkerScope = {
   onmessage: (event: { data: unknown[] }) => void
   postMessage: (message: unknown) => void
@@ -59,7 +59,7 @@ scope.postMessage = (message) => {
 
   const onMainThread = java.lang.Thread.currentThread().getId() ===
     android.os.Looper.getMainLooper().getThread().getId()
-  send([0, reply[1], encodeBitmap(reply[3] as Uint8Array), !onMainThread])
+  send([0, reply[1], encodeBitmap(reply[3] as Uint8Array), !onMainThread, reply[4] === true])
 }
 
 scope.onmessage = ({ data }) => {

@@ -1,10 +1,14 @@
 # FastLottie Tour
 
-An Android playback tour built with Octane Xplat and NativeScript. Choose
-the Airbnb heart, Google wave, or either Telegram sticker. Use Play/Pause
-to hold or resume the current frame, and turn Loop off to play through
-to the end. Web and iOS show the sample catalog and Android playback
-requirement.
+An Android playback tour built with Octane Xplat and NativeScript. The
+**Animation list** opens on launch with 48 rows drawn from four source
+animations. Android starts players in the visible window plus one row on
+either side and stops them when they leave that window. Each row has an
+independent scene and frame cache in the shared background worker.
+
+Use **Sample player** to choose the Airbnb heart, Google wave, or either
+Telegram sticker with Play/Pause and Loop controls. Web and iOS show the
+sample catalog and Android playback requirement.
 
 Build with `pnpm build:android --no-hmr --device SERIAL`. The Android app ID
 is `org.octanexplat.fastlottietour`. The background worker renders a

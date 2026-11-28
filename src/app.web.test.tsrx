@@ -10,6 +10,9 @@ it('selects a tour sample and shows the Android playback requirement', async () 
 
   try {
     root.render(App)
+    const tour = () => container.querySelector<HTMLElement>('[data-testid="tour.open"]')
+    await vi.waitFor(() => expect(tour()).toBeTruthy())
+    tour()!.click()
     const current = () => container.querySelector('[data-testid="tour.current-sample"]')?.textContent
     await vi.waitFor(() => expect(current()).toBe('Airbnb heart'))
     container.querySelector<HTMLElement>('[data-testid="tour.sample.sticker-2"]')!.click()

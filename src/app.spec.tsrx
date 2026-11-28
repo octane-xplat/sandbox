@@ -74,6 +74,7 @@ function FetchLabel(props: { fail?: boolean }) @{
 describe('tour app on device', () => {
   it('selects a sample and unmounts cleanly', async () => {
     const { view, host, unmount } = await mountXplat(App)
+    await tap(findByTestId(view, 'tour.open')!)
     const sticker = findByTestId(view, 'tour.sample.sticker-2')
     const current = findByTestId<TextInputView>(view, 'tour.current-sample')
 

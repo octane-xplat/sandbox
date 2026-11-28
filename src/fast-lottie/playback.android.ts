@@ -1,42 +1,21 @@
-import { protocolVersion, sourceFps, type PlayerProps, type Sample } from './samples'
+import { attachRaster, rasterSize } from './raster.android'
+import { sourceFps, type PlayerProps, type Sample } from './samples'
 
-const size = 144
 const previewFps = 30
-const requestTimeout = 10000
 
-type FrameRequest = { id: number; sample: Sample; frame: number; generation: number }
-type Reply = [kind: number, ...values: unknown[]]
-
-function readAsset(view: android.view.View, name: string) {
-  const stream = view.getContext().getAssets().open('fast-lottie/' + name)
-  try {
-    const output = new java.io.ByteArrayOutputStream()
-    const chunk = Array.create('byte', 8192)
-    for (let read = stream.read(chunk); read !== -1; read = stream.read(chunk)) {
-      output.write(chunk, 0, read)
-    }
-    return android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP)
-  } finally {
-    stream.close()
-  }
-}
+type FrameRequest = { sample: Sample; frame: number; generation: number }
 
 function now() {
   return android.os.SystemClock.uptimeMillis()
 }
 
 export class AndroidPlayback {
-  private readonly worker = new Worker(new URL('./raster-worker.android.ts', import.meta.url))
+  private readonly raster: ReturnType<typeof attachRaster>
   private props: PlayerProps
-  private ready = false
-  private simd = false
   private closed = false
   private timer?: ReturnType<typeof setTimeout>
-  private deadline?: ReturnType<typeof setTimeout>
   private pending?: FrameRequest
-  private nextId = 0
   private generation = 0
-  private scene?: Sample
   private shown = -1
   private startFrame = 0
   private startedAt?: number
@@ -48,25 +27,11 @@ export class AndroidPlayback {
   constructor(private readonly view: android.widget.ImageView, props: PlayerProps) {
     this.props = props
     view.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER)
-    this.worker.onmessage = ({ data }) => {
-      if (this.closed) {
-        return
-      }
-      try {
-        this.receive(data as Reply)
-      } catch (error) {
-        this.fail(error)
-      }
+    this.raster = attachRaster(view.getContext(), (error) => this.fail(error))
+    if (props.sceneLabel) {
+      console.log('[FastLottieList] mount ' + props.sceneLabel)
     }
-    this.worker.onerror = (event) => this.fail(event.message)
-    this.worker.onmessageerror = () => this.fail('Could not decode a worker response')
-    try {
-      this.armDeadline()
-      this.worker.postMessage(['wasm', readAsset(view, 'fastlottie_simd_v2.wasm')])
-      this.worker.postMessage([-1, protocolVersion, 'fastlottie:wasm'])
-    } catch (error) {
-      this.fail(error)
-    }
+    this.tick()
   }
 
   update(props: PlayerProps) {
@@ -75,7 +40,7 @@ export class AndroidPlayback {
     }
     const previous = this.props
     this.props = props
-    if (previous.sample !== props.sample) {
+    if (previous.sample !== props.sample || previous.sceneLabel !== props.sceneLabel) {
       this.shown = -1
       this.resetClock(0)
       this.view.setImageDrawable(null)
@@ -112,8 +77,10 @@ export class AndroidPlayback {
     }
     this.closed = true
     clearTimeout(this.timer)
-    clearTimeout(this.deadline)
-    this.worker.terminate()
+    this.raster.close()
+    if (this.props.sceneLabel) {
+      console.log('[FastLottieList] release ' + this.props.sceneLabel)
+    }
     this.view.setImageDrawable(null)
   }
 
@@ -126,10 +93,6 @@ export class AndroidPlayback {
     this.finished = false
   }
 
-  private armDeadline() {
-    this.deadline = setTimeout(() => this.fail('Worker request timed out'), requestTimeout)
-  }
-
   private fail(error: unknown) {
     if (this.closed) {
       return
@@ -139,38 +102,12 @@ export class AndroidPlayback {
     this.props.onStatus('error')
   }
 
-  private receive(reply: Reply) {
-    if (reply[0] === -2 && reply[1] === protocolVersion) {
-      clearTimeout(this.deadline)
-      this.ready = true
-      this.simd = reply[2] === true
-      console.log('[FastLottieTour] worker protocol=' + protocolVersion + ' SIMD=' + this.simd)
-      this.tick()
-      return
-    }
-
-    if (reply[0] !== 0) {
-      throw new Error('Worker reply ' + JSON.stringify(reply))
-    }
-    const request = this.pending
-    if (!request || request.id !== reply[1]) {
-      throw new Error('Mismatched worker frame')
-    }
-    this.pending = undefined
-    clearTimeout(this.deadline)
-
-    if (this.active && request.generation === this.generation) {
-      this.present(request, String(reply[2]), reply[3] === true)
-    }
-    this.tick()
-  }
-
-  private present(request: FrameRequest, encoded: string, background: boolean) {
+  private present(request: FrameRequest, encoded: string, background: boolean, rasterized: boolean) {
     const bytes = android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP)
-    if (!background || bytes.length !== size * size * 4) {
+    if (!background || bytes.length !== rasterSize * rasterSize * 4) {
       throw new Error('Invalid raster frame')
     }
-    const bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    const bitmap = android.graphics.Bitmap.createBitmap(rasterSize, rasterSize, android.graphics.Bitmap.Config.ARGB_8888)
     bitmap.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes))
     this.view.setImageBitmap(bitmap)
 
@@ -179,15 +116,19 @@ export class AndroidPlayback {
     this.shown = request.frame
     if (first) {
       console.log('[FastLottieTour] first ' + request.sample.id + ' frame=' + request.frame +
-        ' size=' + size + 'x' + size + ' bytes=' + bytes.length + ' background=' + background +
+        ' size=' + rasterSize + 'x' + rasterSize + ' bytes=' + bytes.length + ' background=' + background +
         ' attached=' + this.view.isAttachedToWindow())
+      if (this.props.sceneLabel) {
+        console.log('[FastLottieList] first ' + this.props.sceneLabel + ' source=' + request.sample.id +
+          ' rasterized=' + rasterized + ' attached=' + this.view.isAttachedToWindow())
+      }
       this.props.onStatus('ready')
     }
   }
 
   private tick() {
     clearTimeout(this.timer)
-    if (!this.ready || this.closed || this.pending || !this.active) {
+    if (this.closed || this.pending || !this.active) {
       return
     }
     try {
@@ -199,11 +140,6 @@ export class AndroidPlayback {
 
   private requestFrame() {
     const { sample, playing, loop } = this.props
-    if (this.scene !== sample) {
-      this.worker.postMessage([1, sample.id, readAsset(this.view, sample.file), this.simd])
-      this.scene = sample
-    }
-
     let frame = 0
     if (this.shown >= 0) {
       if (!playing || this.finished) {
@@ -237,10 +173,19 @@ export class AndroidPlayback {
       }
     }
 
-    const id = ++this.nextId
-    this.pending = { id, sample, frame, generation: this.generation }
-    this.armDeadline()
-    this.worker.postMessage([2, id, sample.id, sample.id, frame, frame, size, size, sample.frames, false])
+    const request = { sample, frame, generation: this.generation }
+    this.pending = request
+    this.raster.request(this.props.sceneLabel ?? 'tour', sample, frame, (result) => {
+      this.pending = undefined
+      try {
+        if (this.active && request.generation === this.generation) {
+          this.present(request, result.encoded, result.background, result.rasterized)
+        }
+        this.tick()
+      } catch (error) {
+        this.fail(error)
+      }
+    })
   }
 
   private logRun(event: string, elapsed: number) {
@@ -248,7 +193,7 @@ export class AndroidPlayback {
     if (event === 'wrapped' && this.cycle !== 0) {
       return
     }
-    console.log('[FastLottieTour] ' + event + ' ' + this.props.sample.id +
+    console.log('[FastLottieTour] ' + event + ' ' + (this.props.sceneLabel ?? this.props.sample.id) +
       ' framesPresented=' + this.presented + ' elapsedMs=' + elapsed + ' attached=' + this.view.isAttachedToWindow())
   }
 }

@@ -13,6 +13,7 @@ export type PlayerStatus = 'loading' | 'ready' | 'finished' | 'unavailable' | 'e
 
 export interface PlayerProps {
   sample: Sample
+  sceneLabel?: string
   playing: boolean
   loop: boolean
   onStatus: (status: PlayerStatus) => void
