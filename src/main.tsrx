@@ -1,9 +1,8 @@
-// Native entry — the iOS/Android twin of main.web.tsrx. Same App.tsrx,
-// different shell: a Frame hosting a Page that renders the universal root.
+// Native entry for the mounted scroll fixture.
 import { Application, Frame, Page } from '@nativescript/core'
 import { renderNativeScriptApp } from '@nativescript-community/octane'
 import { prepareFullScreenPage } from '@octane-xplat/ui/nativescript'
-import { App } from './App.tsrx'
+import { ScrollProbe } from './ScrollProbe.tsrx'
 import '@octane-xplat/ui/theme/tokens.css'
 import './style.css'
 
@@ -16,7 +15,7 @@ const entry = {
     const page = prepareFullScreenPage(new Page())
 
     page.actionBarHidden = true
-    renderNativeScriptApp(page, App)
+    renderNativeScriptApp(page, ScrollProbe)
     frame.navigate({ create: () => page })
     return frame
   },
