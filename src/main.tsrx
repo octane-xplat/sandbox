@@ -1,9 +1,11 @@
-// Native entry — the iOS/Android twin of main.web.tsrx. Same App.tsrx,
-// different shell: a Frame hosting a Page that renders the universal root.
+/** @jsxImportSource @octane-xplat/jsx */
+
+// Native entry for the mounted Switch accessibility fixture.
 import { Application, Frame, Page } from '@nativescript/core'
 import { renderNativeScriptApp } from '@nativescript-community/octane'
 import { prepareFullScreenPage } from '@octane-xplat/ui/nativescript'
-import { App } from './App.tsrx'
+import { SwitchFixture } from './SwitchFixture.tsrx'
+import { createNativeSwitchControls } from './native-switch-controls.mobile'
 import '@octane-xplat/ui/theme/tokens.css'
 import './style.css'
 
@@ -16,7 +18,11 @@ const entry = {
     const page = prepareFullScreenPage(new Page())
 
     page.actionBarHidden = true
-    renderNativeScriptApp(page, App)
+    function Fixture() @{
+      <SwitchFixture openNativeControls={() => frame.navigate({ create: createNativeSwitchControls })} />
+    }
+
+    renderNativeScriptApp(page, Fixture)
     frame.navigate({ create: () => page })
     return frame
   },

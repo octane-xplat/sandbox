@@ -111,3 +111,9 @@ body {
 .link {
 	opacity: 0.7;
 }
+
+.switch-fixture {
+	padding: 64px 24px 24px;
+	gap: 16px;
+	align-items: flex-start;
+}
