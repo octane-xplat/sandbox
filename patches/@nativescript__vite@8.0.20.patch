@@ -1,8 +1,237 @@
+diff --git a/configuration/base.d.ts b/configuration/base.d.ts
+index 8abe64e8a5afd513b19918ff252e0264fb72248a..586f31b43c95bfa56debfb5bb36125299ebd0ae8 100644
+--- a/configuration/base.d.ts
++++ b/configuration/base.d.ts
+@@ -1,5 +1,7 @@
+ import { type UserConfig } from 'vite';
+-export declare const baseConfig: ({ mode, flavor }: {
++import { type NativeScriptPlatform } from '../helpers/platforms.js';
++export declare const baseConfig: ({ mode, flavor, platforms }: {
+     mode: string;
+     flavor?: string;
++    platforms?: NativeScriptPlatform[];
+ }) => UserConfig;
+diff --git a/configuration/base.js b/configuration/base.js
+index d7aee4f231207469b89097b24c0c9b7bb9a5920f..e59953b26937eea31c7677b60518e44225380da7 100644
+--- a/configuration/base.js
++++ b/configuration/base.js
+@@ -31,6 +31,7 @@ import { vendorManifestPlugin } from '../hmr/shared/vendor/manifest.js';
+ import { resolveVerboseFlag, createFilteredViteLogger } from '../helpers/logging.js';
+ import { externalConfigsPlugin } from '../helpers/external-configs.js';
+ import { getHMRPlugins } from '../hmr/server/index.js';
++import { builtinPlatforms, getPlatform, getPlatformExtensions, platformProviderPlugin } from '../helpers/platforms.js';
+ import { packagePlatformResolverPlugin } from '../helpers/package-platform-aliases.js';
+ import { findPackageInNodeModules } from '../helpers/module-resolution.js';
+ import { createPlatformCssPlugin } from '../helpers/css-platform-plugin.js';
+@@ -82,7 +83,7 @@ const themePkgDir = findPackageInNodeModules('nativescript-theme-core', projectR
+ if (themePkgDir && existsSync(themePkgDir)) {
+     THEME_CORE_ROOT = normalizeModuleId(themePkgDir);
+ }
+-export const baseConfig = ({ mode, flavor }) => {
++export const baseConfig = ({ mode, flavor, platforms }) => {
+     const targetMode = mode === 'development' ? 'development' : 'production';
+     const cliFlags = getCliFlags();
+     const verbose = resolveVerboseFlag({ env: process.env, cliFlags });
+@@ -100,6 +101,16 @@ export const baseConfig = ({ mode, flavor }) => {
+     else if (cliFlags.visionos) {
+         platform = 'visionos';
+     }
++    // Resolve the platform descriptor: built-ins describe themselves, external
++    // platforms come from the `platforms` config option.
++    const activePlatform = getPlatform(platform, platforms);
++    if (platform && !activePlatform) {
++        const known = [...Object.keys(builtinPlatforms), ...(platforms ?? []).map((registered) => registered.name)];
++        throw new Error(`@nativescript/vite: unknown platform "${platform}" (known: ${known.join(', ')})`);
++    }
++    if (hmrActive && activePlatform && !builtinPlatforms[activePlatform.name]) {
++        throw new Error(`@nativescript/vite: external platform "${activePlatform.name}" is not supported under HMR — build without --env.hmr (or --no-hmr) instead.`);
++    }
+     if (verbose) {
+         console.log('--------------');
+         // console.log("Vite config mode:", mode);
+@@ -129,24 +140,7 @@ export const baseConfig = ({ mode, flavor }) => {
+     });
+     // Common resolve configuration for both main and worker builds
+     // Build platform-aware extension preference order and exclude the opposite platform
+-    const platformExtensions = (() => {
+-        const base = ['.tsx', '.jsx', '.ts', '.js'];
+-        const exts = [];
+-        if (platform === 'android') {
+-            exts.push('.android.tsx', '.tsx', '.android.jsx', '.jsx', '.android.ts', '.ts', '.android.js', '.js');
+-        }
+-        else if (platform === 'ios' || platform === 'visionos') {
+-            // Treat visionOS like iOS for file resolution
+-            exts.push('.ios.tsx', '.tsx', '.ios.jsx', '.jsx', '.ios.ts', '.ts', '.ios.js', '.js');
+-        }
+-        else {
+-            // Fallback: no platform-specific preference
+-            exts.push(...base);
+-        }
+-        // Always allow these last
+-        exts.push('.mjs', '.json');
+-        return exts;
+-    })();
++    const platformExtensions = getPlatformExtensions(activePlatform);
+     // Dynamic aliases for nativescript-theme-core generic theme filenames
+     // TODO: move to per-project basis based on usage
+     const themeGenericAliases = getThemeCoreGenericAliases(THEME_CORE_ROOT, platform);
+@@ -207,6 +201,7 @@ export const baseConfig = ({ mode, flavor }) => {
+     // Common define configuration for both main and worker builds
+     const defineConfig = getGlobalDefines({
+         platform,
++        platforms,
+         targetMode,
+         verbose,
+         flavor,
+@@ -362,7 +357,9 @@ export const baseConfig = ({ mode, flavor }) => {
+                 : undefined,
+             // Vue HMR plugins for development mode
+             // HMR plugins (source streaming replaces prior exploded source plugin when enabled)
+-            ...(hmrActive ? [...getHMRPlugins({ platform, flavor, verbose })] : []),
++            // External platforms are rejected under HMR above, so `platform` is a
++            // built-in whenever this branch runs.
++            ...(hmrActive ? [...getHMRPlugins({ platform: platform, flavor, verbose })] : []),
+             // TODO: make flavor plugins dynamic
+             // ...flavorPlugins,
+             ...commonjsPlugins,
+@@ -374,6 +371,10 @@ export const baseConfig = ({ mode, flavor }) => {
+             // fail static resolution under Rolldown (see helper for full rationale).
+             nativescriptWorkerLoaderStubPlugin(),
+             nsConfigAsJsonPlugin(),
++            // External platform implementations of core modules (provider dir /
++            // reuse map). No-ops for platforms without either — built-ins
++            // resolve through the suffix extensions and alias as before.
++            platformProviderPlugin({ platform: activePlatform, coreRoot: NS_CORE_ROOT, verbose }),
+             NativeScriptPlugin({ platform }),
+             // XML-driven flavors: provide the virtual UI-registration module the
+             // entry imports (see main-entry.ts). Registered HERE, from the same
+@@ -383,7 +384,7 @@ export const baseConfig = ({ mode, flavor }) => {
+             // the framework package (hoisted to the workspace root).
+             ...(flavor === 'typescript' || flavor === 'javascript' ? [createUiRegistrationPlugin(flavor)] : []),
+             // Ensure globals and Android activity are included early via virtual entry
+-            mainEntryPlugin({ platform, isDevMode, verbose, hmrActive, useHttps, flavor }),
++            mainEntryPlugin({ platform, platforms, isDevMode, verbose, hmrActive, useHttps, flavor }),
+             // Handle custom Android Activity/Application components (auto-detected or configured)
+             appComponentsPlugin({ platform, verbose }),
+             dynamicImportPlugin(),
+diff --git a/helpers/cli-flags.js b/helpers/cli-flags.js
+index dd8de95e6312959e4854beb3190b7cb3d921aabe..d4a9dc8dc29c33eab67734625792fad8a0b0b64f 100644
+--- a/helpers/cli-flags.js
++++ b/helpers/cli-flags.js
+@@ -26,6 +26,10 @@ function pickPlatform(src) {
+         return 'visionos';
+     if (src.ios)
+         return 'ios';
++    // `--env.platform=<name>` selects a built-in or an externally registered
++    // platform (baseConfig's `platforms` option resolves the descriptor).
++    if (typeof src.platform === 'string' && src.platform)
++        return src.platform;
+     return undefined;
+ }
+ /**
+diff --git a/helpers/global-defines.d.ts b/helpers/global-defines.d.ts
+index ac054cbe505b94d570a261d559e617737af6aaf2..bd095fdea59f1a0ab06c4f0d2808bf154dfbf0da 100644
+--- a/helpers/global-defines.d.ts
++++ b/helpers/global-defines.d.ts
+@@ -1,3 +1,4 @@
++import { type NativeScriptPlatform } from './platforms.js';
+ /**
+  * Opt-out flag for the HMR-applying progress overlay.
+  *
+@@ -28,6 +29,7 @@ export interface RuntimeDefineValues {
+     __IOS__: boolean;
+     __VISIONOS__: boolean;
+     __APPLE__: boolean;
++    __NS_CAP__: Record<string, boolean>;
+     __COMMONJS__: boolean;
+     __NS_WEBPACK__: boolean;
+     __NS_ENV_VERBOSE__: boolean;
+@@ -38,6 +40,7 @@ export interface RuntimeDefineValues {
+ }
+ export declare function getRuntimeDefineValues(opts: {
+     platform?: string;
++    platforms?: NativeScriptPlatform[];
+     isDevMode: boolean;
+     verbose: boolean;
+ }): RuntimeDefineValues;
+@@ -55,6 +58,7 @@ export declare function getRuntimeDefineValues(opts: {
+  */
+ export declare function getRuntimeSeedValues(opts: {
+     platform?: string;
++    platforms?: NativeScriptPlatform[];
+     isDevMode: boolean;
+     verbose: boolean;
+     flavor: string;
+@@ -115,6 +119,7 @@ export declare function getUserProcessEnvDefineEntries(): Record<string, string>
+ export declare function buildUserDefineShimStatements(excludeKeys?: Iterable<string>): string[];
+ export declare function getGlobalDefines(opts: {
+     platform: string;
++    platforms?: NativeScriptPlatform[];
+     targetMode: string;
+     verbose: boolean;
+     flavor: string;
+@@ -124,6 +129,7 @@ export declare function getGlobalDefines(opts: {
+     __IOS__: string;
+     __VISIONOS__: string;
+     __APPLE__: string;
++    __NS_CAP__: string;
+     'global.isAndroid': string;
+     'global.isIOS': string;
+     __DEV__: string;
 diff --git a/helpers/global-defines.js b/helpers/global-defines.js
-index e7390cb182cafe3b7307a25585280655d6ad5fad..4e0e337a2616cf53684c963562b76b48bb406111 100644
+index e7390cb182cafe3b7307a25585280655d6ad5fad..289e6b7440d6a4f7e7afc1dac227acc6c5951647 100644
 --- a/helpers/global-defines.js
 +++ b/helpers/global-defines.js
-@@ -179,6 +179,51 @@ export function setUserDefineEntries(define) {
+@@ -1,5 +1,6 @@
+ import { getProjectAppPath, getProjectAppVirtualPath } from './utils.js';
+ import { getClientStrategyDevicePath } from '../hmr/framework-flavors.js';
++import { getPlatform, getPlatformBundleDefines, getPlatformDefineValues } from './platforms.js';
+ const APP_ROOT_DIR = getProjectAppPath();
+ const APP_ROOT_VIRTUAL = getProjectAppVirtualPath();
+ /**
+@@ -19,13 +20,14 @@ export function isHmrProgressOverlayEnabled(env = process.env) {
+     return !['0', 'false', 'off', 'no'].includes(raw);
+ }
+ export function getRuntimeDefineValues(opts) {
+-    const platform = opts.platform || '';
++    const defines = getPlatformDefineValues(getPlatform(opts.platform, opts.platforms));
+     return {
+         __DEV__: !!opts.isDevMode,
+-        __ANDROID__: platform === 'android',
+-        __IOS__: platform === 'ios',
+-        __VISIONOS__: platform === 'visionos',
+-        __APPLE__: platform === 'ios' || platform === 'visionos',
++        __ANDROID__: defines.__ANDROID__,
++        __IOS__: defines.__IOS__,
++        __VISIONOS__: defines.__VISIONOS__,
++        __APPLE__: defines.__APPLE__,
++        __NS_CAP__: defines.capabilities,
+         __COMMONJS__: false,
+         __NS_WEBPACK__: false,
+         __NS_ENV_VERBOSE__: !!opts.verbose,
+@@ -59,8 +61,11 @@ export function getRuntimeSeedValues(opts) {
+         // behave identically under HMR. globalThis-only on purpose: these MUST
+         // NOT become per-module `const` shims (buildDefineShimStatements), or
+         // they'd collide with `import { isIOS } from '@nativescript/core'`.
++        // isIOS mirrors core/platform/common.ts (`__IOS__ || __VISIONOS__`) —
++        // NOT `__APPLE__`, which a non-iOS Apple platform (e.g. an external
++        // family:'apple' platform) sets without being iOS.
+         isAndroid: values.__ANDROID__,
+-        isIOS: values.__APPLE__,
++        isIOS: values.__IOS__ || values.__VISIONOS__,
+         // Runtime flavor for the raw-served HMR client's TARGET_FLAVOR resolution.
+         __NS_TARGET_FLAVOR__: opts.flavor,
+         // Device path of a registered (non built-in) flavor's client strategy;
+@@ -102,7 +107,7 @@ export function buildGuardedDefineSeedStatement(values) {
+     // text substitution, so the real globals must exist for member-access reads.
+     // Guarded separately from `__IOS__` because a bundle seed may already have
+     // planted one set but not the other.
+-    return `if (globalThis.__IOS__ === undefined && globalThis.__ANDROID__ === undefined) { globalThis.__ANDROID__ = ${values.__ANDROID__}; globalThis.__IOS__ = ${values.__IOS__}; globalThis.__VISIONOS__ = ${values.__VISIONOS__}; globalThis.__APPLE__ = ${values.__APPLE__}; }\nif (globalThis.isIOS === undefined && globalThis.isAndroid === undefined) { globalThis.isAndroid = ${values.__ANDROID__}; globalThis.isIOS = ${values.__APPLE__}; }\nif (globalThis.__DEV__ === undefined) { globalThis.__DEV__ = ${values.__DEV__}; }`;
++    return `if (globalThis.__IOS__ === undefined && globalThis.__ANDROID__ === undefined) { globalThis.__ANDROID__ = ${values.__ANDROID__}; globalThis.__IOS__ = ${values.__IOS__}; globalThis.__VISIONOS__ = ${values.__VISIONOS__}; globalThis.__APPLE__ = ${values.__APPLE__}; }\nif (globalThis.isIOS === undefined && globalThis.isAndroid === undefined) { globalThis.isAndroid = ${values.__ANDROID__}; globalThis.isIOS = ${values.__IOS__ || values.__VISIONOS__}; }\nif (globalThis.__DEV__ === undefined) { globalThis.__DEV__ = ${values.__DEV__}; }\nif (globalThis.__NS_CAP__ === undefined) { globalThis.__NS_CAP__ = ${JSON.stringify(values.__NS_CAP__)}; }`;
+ }
+ /**
+  * `const <key> = globalThis.<key> !== undefined ? globalThis.<key> : <canonical>;`
+@@ -179,6 +184,51 @@ export function setUserDefineEntries(define) {
      userDefineEntries = entries;
      userProcessEnvDefineEntries = envEntries;
  }
@@ -54,8 +283,507 @@ index e7390cb182cafe3b7307a25585280655d6ad5fad..4e0e337a2616cf53684c963562b76b48
  /** The captured `__FOO__` define entries as `[key, expression]` pairs (see setUserDefineEntries). */
  export function getUserDefineEntries() {
      return userDefineEntries;
+@@ -197,15 +247,12 @@ export function buildUserDefineShimStatements(excludeKeys = []) {
+     return userDefineEntries.filter(([key]) => !exclude.has(key)).map(([key, expr]) => `const ${key} = globalThis.${key} !== undefined ? globalThis.${key} : (${expr});`);
+ }
+ export function getGlobalDefines(opts) {
+-    const values = getRuntimeDefineValues({ platform: opts.platform, isDevMode: opts.targetMode === 'development', verbose: opts.verbose });
++    const values = getRuntimeDefineValues({ platform: opts.platform, platforms: opts.platforms, isDevMode: opts.targetMode === 'development', verbose: opts.verbose });
+     return {
+-        // Define platform flags for runtime checks
+-        __ANDROID__: JSON.stringify(values.__ANDROID__),
+-        __IOS__: JSON.stringify(values.__IOS__),
+-        __VISIONOS__: JSON.stringify(values.__VISIONOS__),
+-        __APPLE__: JSON.stringify(values.__APPLE__),
+-        'global.isAndroid': JSON.stringify(values.__ANDROID__),
+-        'global.isIOS': JSON.stringify(values.__APPLE__),
++        // Platform flags, per-capability `__NS_CAP__.<cap>` defines, the bare
++        // `__NS_CAP__` object, and the legacy `global.is*` members — the same
++        // entries getPlatformBundleDefines emits for standalone configs.
++        ...getPlatformBundleDefines(getPlatform(opts.platform, opts.platforms)),
+         __DEV__: JSON.stringify(values.__DEV__),
+         __COMMONJS__: values.__COMMONJS__,
+         __NS_WEBPACK__: values.__NS_WEBPACK__,
+diff --git a/helpers/main-entry.d.ts b/helpers/main-entry.d.ts
+index 90973f318afd0fdd4258187ea960e02e78e64f96..3ce5a76da82486580b9b4230ac8da2f2a99bd3e6 100644
+--- a/helpers/main-entry.d.ts
++++ b/helpers/main-entry.d.ts
+@@ -1,6 +1,9 @@
+ import { type ResolvedConfig, type ViteDevServer } from 'vite';
++import type { Platform } from './platform-types.js';
++import type { NativeScriptPlatform } from './platforms.js';
+ export declare function mainEntryPlugin(opts: {
+-    platform: 'ios' | 'android' | 'visionos';
++    platform: Platform;
++    platforms?: NativeScriptPlatform[];
+     isDevMode: boolean;
+     verbose: boolean;
+     hmrActive: boolean;
+diff --git a/helpers/main-entry.js b/helpers/main-entry.js
+index 05d97b1d2258e95434f4e49f30ca42477a6d26f7..d0167eb91376529abb9415d9073feff26a945067 100644
+--- a/helpers/main-entry.js
++++ b/helpers/main-entry.js
+@@ -394,7 +394,7 @@ export function mainEntryPlugin(opts) {
+                 // app-root paths, overlay knobs). Vite's define substitution
+                 // never reaches those raw-served files, so anything they read must be
+                 // planted on globalThis here — see getRuntimeSeedValues for the rule.
+-                const seedLines = buildGlobalSeedStatements(getRuntimeSeedValues({ platform: opts.platform, isDevMode: opts.isDevMode, verbose: opts.verbose, flavor: effectiveFlavor, isCI: !!process.env.CI }));
++                const seedLines = buildGlobalSeedStatements(getRuntimeSeedValues({ platform: opts.platform, platforms: opts.platforms, isDevMode: opts.isDevMode, verbose: opts.verbose, flavor: effectiveFlavor, isCI: !!process.env.CI }));
+                 return {
+                     code: seedLines.join('\n') + '\n',
+                     moduleType: 'js',
+diff --git a/helpers/platform-types.d.ts b/helpers/platform-types.d.ts
+index a79af3871005dca1fe476fe7160156b5762c756b..156a9053b55e3d9faa1255bfc707338a219ff4fa 100644
+--- a/helpers/platform-types.d.ts
++++ b/helpers/platform-types.d.ts
+@@ -1,2 +1,6 @@
+-/** The platforms NativeScript builds for. Single source of truth for the build pipeline. */
+-export type Platform = 'android' | 'ios' | 'visionos';
++/**
++ * The platforms NativeScript builds for. Single source of truth for the build
++ * pipeline. The built-in names keep literal types for narrowing; the widened
++ * union admits externally registered platforms (see helpers/platforms.ts).
++ */
++export type Platform = 'android' | 'ios' | 'visionos' | (string & {});
+diff --git a/helpers/platforms.d.ts b/helpers/platforms.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f8fe090ebeb862e7000501afc706c23383c09f3
+--- /dev/null
++++ b/helpers/platforms.d.ts
+@@ -0,0 +1,118 @@
++import type { Plugin } from 'vite';
++/**
++ * A platform NativeScript builds for.
++ *
++ * Built-in platforms (ios/android/visionos) ship inside @nativescript/core.
++ * External platforms are supplied by an outside package and registered through
++ * the `platforms` option of `baseConfig`; they select implementations from a
++ * provider directory (a tree mirroring @nativescript/core module paths) and/or
++ * reuse existing core platform files per module.
++ */
++export interface NativeScriptPlatform {
++    /**
++     * Platform name as passed via `--env.platform=<name>`
++     * (e.g. 'ios', 'android', 'visionos', or an external name like 'testos').
++     */
++    name: string;
++    /**
++     * Optional platform family. The only supported value today is 'apple',
++     * which sets `__APPLE__`. It never sets `__IOS__` for external platforms;
++     * `__IOS__` remains true only for the literal 'ios' platform.
++     */
++    family?: 'apple';
++    /**
++     * File-suffix preference for this platform's own files, in priority order
++     * (e.g. ['.ios'] or ['.testos']). visionos keeps ['.ios'] — today's
++     * behavior of resolving visionOS through the iOS file set.
++     */
++    suffixes: string[];
++    /**
++     * Absolute path to a directory whose tree mirrors @nativescript/core
++     * module paths. `<root>/<module id><suffix>.{ts,js}` shadows the core
++     * module for this platform.
++     */
++    provider?: {
++        root: string;
++    };
++    /**
++     * Map of core module id → suffix of an existing core file, for modules an
++     * external platform deliberately reuses (e.g. `{ 'timer/index': '.ios' }`).
++     */
++    reuse?: Record<string, string>;
++    /**
++     * Behavior capabilities shared core code branches on via `__NS_CAP__.*`.
++     * Built-in platforms declare values equal to the platform expressions the
++     * code used previously, so built-in output is unchanged.
++     */
++    capabilities: Record<string, boolean>;
++}
++export type BuiltinPlatformName = 'ios' | 'android' | 'visionos';
++/** The platforms that ship inside @nativescript/core. */
++export declare const builtinPlatforms: Record<BuiltinPlatformName, NativeScriptPlatform>;
++/**
++ * Resolve a platform descriptor by name: built-ins first, then the externally
++ * registered list. Unknown names return undefined so callers keep the
++ * platform-agnostic fallback behavior they have today.
++ */
++export declare function getPlatform(name: string | undefined, external?: NativeScriptPlatform[]): NativeScriptPlatform | undefined;
++/**
++ * Vite `resolve.extensions` list for a platform: each platform suffix
++ * interleaved before its plain extension (`.testos.tsx`, `.tsx`, …), then the
++ * universal tail. `undefined` yields the historical no-platform fallback.
++ */
++export declare function getPlatformExtensions(platform: NativeScriptPlatform | undefined): string[];
++/**
++ * Values for the platform defines every emitter produces (bundle `define`,
++ * runtime seeds, per-module shims). `family: 'apple'` maps to `__APPLE__` for
++ * external platforms; `__IOS__`/`__VISIONOS__`/`__ANDROID__` stay keyed to the
++ * built-in names so an external platform cannot silently inherit them.
++ */
++export declare function getPlatformDefineValues(platform: NativeScriptPlatform | undefined): {
++    __ANDROID__: boolean;
++    __IOS__: boolean;
++    __VISIONOS__: boolean;
++    __APPLE__: boolean;
++    capabilities: Record<string, boolean>;
++};
++/**
++ * The platform subset of the Vite `define` map, as string values ready for
++ * `config.define`: the four platform flags, one dotted `__NS_CAP__.<cap>`
++ * entry per capability, the bare `__NS_CAP__` object, and the legacy
++ * `global.isAndroid` / `global.isIOS` members (`isIOS` is
++ * `__IOS__ || __VISIONOS__`, matching core/platform/common.ts).
++ *
++ * Vite configs that do not use `baseConfig` (external-platform apps with
++ * their own pipeline) call this instead of re-deriving the map.
++ */
++export declare function getPlatformBundleDefines(platform: NativeScriptPlatform | undefined): Record<string, string>;
++/**
++ * Resolver for external platform implementations of @nativescript/core
++ * modules. `enforce: 'pre'` so it runs before the alias that maps
++ * `@nativescript/core/*` to the core root and before the suffix resolver.
++ *
++ * For an import whose target lies inside `coreRoot` — a relative import from
++ * a core (or provider) file, a bare `@nativescript/core/<path>` specifier, or
++ * an already-aliased absolute path — the core module id is the path relative
++ * to coreRoot without extension (`ui/label`, directories becoming
++ * `<dir>/index`). Two kinds of specifier pass through untouched before any
++ * resolution runs: non-script imports (`.json`, `.css`, `.xml`, assets) and
++ * imports that explicitly name a platform file (`./dep.ios`, `foo.testos.ts`)
++ * — a suffix in the specifier is part of the name, not a resolution hint.
++ * Resolution order per module id:
++ *   1. `<provider.root>/<id><suffix>.{ts,js}` for each platform suffix —
++ *      skipped when the importer IS the provider file for that id, so a
++ *      provider module can extend the core module it shadows;
++ *   2. `<coreRoot>/<id><reuse[id] suffix>.{ts,js}` — the reuse map picks an
++ *      existing core implementation (no silent `.ios` fallback);
++ *   3. normal resolution — the core shared file `<coreRoot>/<id>.{ts,js}`
++ *      (plus the platform's own suffixes inside coreRoot);
++ *   4. otherwise throws listing everything checked — never silently falls
++ *      back to another platform's file.
++ * Results are cached per importer+source. For platforms with neither
++ * `provider` nor `reuse` the plugin resolves nothing.
++ */
++export declare function platformProviderPlugin(opts: {
++    platform: NativeScriptPlatform | undefined;
++    coreRoot: string;
++    verbose?: boolean;
++}): Plugin;
+diff --git a/helpers/platforms.js b/helpers/platforms.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..37d1d815154f73ee873f4ce5e3b47bd2e84198d0
+--- /dev/null
++++ b/helpers/platforms.js
+@@ -0,0 +1,307 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import { normalizeModuleId } from './normalize-id.js';
++/**
++ * Shared-code behavior flags converted from platform-name checks to
++ * `__NS_CAP__.*` capability reads. Values per platform must equal the
++ * expression they replace:
++ *  - `propertyChangesRequestLayout` replaces `affectsLayout: __APPLE__` (and
++ *    the matching `if (__APPLE__) view.requestLayout()` guards) in property
++ *    metadata — "Core drives native layout in JS, so a change must request a
++ *    layout pass".
++ *  - `textChangeAffectsLayout` replaces `affectsLayout: __ANDROID__` in the
++ *    `text` property metadata.
++ */
++const appleCapabilities = {
++    propertyChangesRequestLayout: true,
++    textChangeAffectsLayout: false,
++};
++const androidCapabilities = {
++    propertyChangesRequestLayout: false,
++    textChangeAffectsLayout: true,
++};
++/** The platforms that ship inside @nativescript/core. */
++export const builtinPlatforms = {
++    ios: {
++        name: 'ios',
++        family: 'apple',
++        suffixes: ['.ios'],
++        capabilities: { ...appleCapabilities },
++    },
++    android: {
++        name: 'android',
++        suffixes: ['.android'],
++        capabilities: { ...androidCapabilities },
++    },
++    visionos: {
++        name: 'visionos',
++        family: 'apple',
++        suffixes: ['.ios'],
++        capabilities: { ...appleCapabilities },
++    },
++};
++/**
++ * Resolve a platform descriptor by name: built-ins first, then the externally
++ * registered list. Unknown names return undefined so callers keep the
++ * platform-agnostic fallback behavior they have today.
++ */
++export function getPlatform(name, external) {
++    if (!name) {
++        return undefined;
++    }
++    const builtin = builtinPlatforms[name];
++    if (builtin) {
++        return builtin;
++    }
++    return external?.find((platform) => platform.name === name);
++}
++const BASE_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js'];
++const TRAILING_EXTENSIONS = ['.mjs', '.json'];
++/**
++ * Vite `resolve.extensions` list for a platform: each platform suffix
++ * interleaved before its plain extension (`.testos.tsx`, `.tsx`, …), then the
++ * universal tail. `undefined` yields the historical no-platform fallback.
++ */
++export function getPlatformExtensions(platform) {
++    const extensions = [];
++    if (platform && platform.suffixes.length) {
++        for (const ext of BASE_EXTENSIONS) {
++            for (const suffix of platform.suffixes) {
++                extensions.push(`${suffix}${ext}`);
++            }
++            extensions.push(ext);
++        }
++    }
++    else {
++        extensions.push(...BASE_EXTENSIONS);
++    }
++    extensions.push(...TRAILING_EXTENSIONS);
++    return extensions;
++}
++/**
++ * Values for the platform defines every emitter produces (bundle `define`,
++ * runtime seeds, per-module shims). `family: 'apple'` maps to `__APPLE__` for
++ * external platforms; `__IOS__`/`__VISIONOS__`/`__ANDROID__` stay keyed to the
++ * built-in names so an external platform cannot silently inherit them.
++ */
++export function getPlatformDefineValues(platform) {
++    return {
++        __ANDROID__: platform?.name === 'android',
++        __IOS__: platform?.name === 'ios',
++        __VISIONOS__: platform?.name === 'visionos',
++        __APPLE__: platform?.family === 'apple',
++        capabilities: platform?.capabilities ?? {},
++    };
++}
++/**
++ * The platform subset of the Vite `define` map, as string values ready for
++ * `config.define`: the four platform flags, one dotted `__NS_CAP__.<cap>`
++ * entry per capability, the bare `__NS_CAP__` object, and the legacy
++ * `global.isAndroid` / `global.isIOS` members (`isIOS` is
++ * `__IOS__ || __VISIONOS__`, matching core/platform/common.ts).
++ *
++ * Vite configs that do not use `baseConfig` (external-platform apps with
++ * their own pipeline) call this instead of re-deriving the map.
++ */
++export function getPlatformBundleDefines(platform) {
++    const values = getPlatformDefineValues(platform);
++    return {
++        __ANDROID__: JSON.stringify(values.__ANDROID__),
++        __IOS__: JSON.stringify(values.__IOS__),
++        __VISIONOS__: JSON.stringify(values.__VISIONOS__),
++        __APPLE__: JSON.stringify(values.__APPLE__),
++        ...Object.fromEntries(Object.entries(values.capabilities).map(([cap, value]) => [`__NS_CAP__.${cap}`, JSON.stringify(value)])),
++        __NS_CAP__: JSON.stringify(values.capabilities),
++        'global.isAndroid': JSON.stringify(values.__ANDROID__),
++        'global.isIOS': JSON.stringify(values.__IOS__ || values.__VISIONOS__),
++    };
++}
++const CORE_PACKAGE_ID = '@nativescript/core';
++const PROVIDER_EXTENSIONS = ['.ts', '.js'];
++// Core also ships plain shared modules as .mjs (e.g. fetch/index.mjs); step 3
++// must see them so they pass through instead of hitting the step-4 error.
++const NORMAL_EXTENSIONS = [...PROVIDER_EXTENSIONS, '.mjs'];
++const SCRIPT_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js', '.mjs'];
++// Suffixes that mean "an existing platform implementation file" when they end
++// an import specifier — derived from the registered platforms (built-ins
++// plus the active platform's own suffixes), never a hard-coded list.
++const BUILTIN_SUFFIXES = [...new Set(Object.values(builtinPlatforms).flatMap((platform) => platform.suffixes))];
++function isFile(file) {
++    try {
++        return fs.statSync(file).isFile();
++    }
++    catch {
++        return false;
++    }
++}
++function isDirectory(dir) {
++    try {
++        return fs.statSync(dir).isDirectory();
++    }
++    catch {
++        return false;
++    }
++}
++/**
++ * Resolver for external platform implementations of @nativescript/core
++ * modules. `enforce: 'pre'` so it runs before the alias that maps
++ * `@nativescript/core/*` to the core root and before the suffix resolver.
++ *
++ * For an import whose target lies inside `coreRoot` — a relative import from
++ * a core (or provider) file, a bare `@nativescript/core/<path>` specifier, or
++ * an already-aliased absolute path — the core module id is the path relative
++ * to coreRoot without extension (`ui/label`, directories becoming
++ * `<dir>/index`). Two kinds of specifier pass through untouched before any
++ * resolution runs: non-script imports (`.json`, `.css`, `.xml`, assets) and
++ * imports that explicitly name a platform file (`./dep.ios`, `foo.testos.ts`)
++ * — a suffix in the specifier is part of the name, not a resolution hint.
++ * Resolution order per module id:
++ *   1. `<provider.root>/<id><suffix>.{ts,js}` for each platform suffix —
++ *      skipped when the importer IS the provider file for that id, so a
++ *      provider module can extend the core module it shadows;
++ *   2. `<coreRoot>/<id><reuse[id] suffix>.{ts,js}` — the reuse map picks an
++ *      existing core implementation (no silent `.ios` fallback);
++ *   3. normal resolution — the core shared file `<coreRoot>/<id>.{ts,js}`
++ *      (plus the platform's own suffixes inside coreRoot);
++ *   4. otherwise throws listing everything checked — never silently falls
++ *      back to another platform's file.
++ * Results are cached per importer+source. For platforms with neither
++ * `provider` nor `reuse` the plugin resolves nothing.
++ */
++export function platformProviderPlugin(opts) {
++    const { platform, verbose } = opts;
++    // Canonicalize roots to the forward-slash form ids take elsewhere (see
++    // normalize-id.ts) so prefix and importer comparisons match on every OS.
++    const coreRoot = normalizeModuleId(path.resolve(opts.coreRoot));
++    const providerRoot = platform?.provider ? normalizeModuleId(path.resolve(platform.provider.root)) : undefined;
++    const reuse = platform?.reuse ?? {};
++    const suffixes = platform?.suffixes ?? [];
++    // Suffixes that mark an explicit platform-file import for this build:
++    // every built-in plus this platform's own.
++    const platformSuffixes = [...new Set([...BUILTIN_SUFFIXES, ...suffixes])];
++    const enabled = !!providerRoot || Object.keys(reuse).length > 0;
++    const cache = new Map();
++    const log = (...args) => {
++        if (verbose) {
++            console.log(`[platform-provider:${platform?.name ?? 'unknown'}]`, ...args);
++        }
++    };
++    /** Files the provider supplies for a module id, in suffix order. */
++    const providerCandidates = (id) => (providerRoot ? suffixes.flatMap((suffix) => PROVIDER_EXTENSIONS.map((ext) => `${providerRoot}/${id}${suffix}${ext}`)) : []);
++    /** The core files a module id resolves to without provider/reuse. */
++    const normalCandidates = (id) => [...suffixes.flatMap((suffix) => PROVIDER_EXTENSIONS.map((ext) => `${coreRoot}/${id}${suffix}${ext}`)), ...NORMAL_EXTENSIONS.map((ext) => `${coreRoot}/${id}${ext}`)];
++    /**
++     * Core module-id candidates for an import: `<rel>` and, when `<rel>` is a
++     * directory anywhere it could resolve, `<rel>/index`.
++     */
++    const moduleIdCandidates = (rel) => {
++        const ids = [rel];
++        if (isDirectory(`${coreRoot}/${rel}`) || (providerRoot && isDirectory(`${providerRoot}/${rel}`))) {
++            ids.push(`${rel}/index`);
++        }
++        return ids;
++    };
++    const findFirst = (files) => files.find(isFile);
++    return {
++        name: 'nativescript:platform-provider',
++        enforce: 'pre',
++        resolveId(source, importer) {
++            if (!enabled) {
++                return null;
++            }
++            // '\0' separates importer and source — it cannot appear in either,
++            // so keys for ("a","bc") and ("ab","c") can never collide.
++            const cacheKey = `${importer ?? ''}\0${source}`;
++            if (cache.has(cacheKey)) {
++                return cache.get(cacheKey) ?? null;
++            }
++            const done = (result) => {
++                cache.set(cacheKey, result);
++                return result;
++            };
++            const cleanSource = source.split('?', 1)[0];
++            // Anything that is not a script file (`.json`, `.css`, `.scss`,
++            // `.xml`, assets, …) is outside this resolver's scope — pass through
++            // silently, never error.
++            const sourceExt = path.posix.extname(normalizeModuleId(cleanSource));
++            if (sourceExt && !SCRIPT_EXTENSIONS.includes(sourceExt)) {
++                return done(null);
++            }
++            // Locate the import target relative to coreRoot.
++            let rel;
++            if (cleanSource === CORE_PACKAGE_ID) {
++                rel = 'index';
++            }
++            else if (cleanSource.startsWith(`${CORE_PACKAGE_ID}/`)) {
++                rel = cleanSource.slice(CORE_PACKAGE_ID.length + 1);
++            }
++            else if (cleanSource.startsWith('.')) {
++                if (!importer) {
++                    return done(null);
++                }
++                const importerFile = importer.split('?', 1)[0];
++                const importerDir = importerFile.startsWith('/@fs/') ? path.dirname(importerFile.slice('/@fs'.length)) : path.dirname(importerFile);
++                const target = normalizeModuleId(path.resolve(importerDir, cleanSource));
++                if (!target.startsWith(`${coreRoot}/`)) {
++                    return done(null);
++                }
++                rel = target.slice(coreRoot.length + 1);
++            }
++            else if (path.isAbsolute(cleanSource)) {
++                const normalized = normalizeModuleId(cleanSource);
++                if (!normalized.startsWith(`${coreRoot}/`)) {
++                    return done(null);
++                }
++                rel = normalized.slice(coreRoot.length + 1);
++            }
++            else {
++                return done(null);
++            }
++            // Normalize to the core module id: strip the script extension.
++            rel = rel.replace(/\\/g, '/');
++            rel = rel.replace(/\.(tsx|jsx|ts|js|mjs)$/, '');
++            // An import that explicitly names a platform file — a built-in
++            // suffix or one of the active platform's — already knows which file
++            // it wants. Never rewrite it; normal resolution picks the file up.
++            if (platformSuffixes.some((suffix) => rel.endsWith(suffix))) {
++                return done(null);
++            }
++            if (!rel) {
++                return done(null);
++            }
++            const importerFile = importer ? normalizeModuleId(importer.split('?', 1)[0]) : '';
++            for (const id of moduleIdCandidates(rel)) {
++                // 1. provider — skipped when the importer IS the provider file for
++                //    this id, so provider modules can extend the core module they
++                //    shadow instead of resolving to themselves.
++                const candidates = providerCandidates(id);
++                if (!candidates.includes(importerFile)) {
++                    const provided = findFirst(candidates);
++                    if (provided) {
++                        return done(normalizeModuleId(provided));
++                    }
++                }
++                // 2. reuse — an explicit mapping to an existing core platform file.
++                const reuseSuffix = reuse[id];
++                if (reuseSuffix) {
++                    const reused = findFirst(PROVIDER_EXTENSIONS.map((ext) => `${coreRoot}/${id}${reuseSuffix}${ext}`));
++                    if (reused) {
++                        return done(normalizeModuleId(reused));
++                    }
++                }
++                // 3. normal resolution — the core shared file (the platform's own
++                //    suffixes inside coreRoot are still honored, matching
++                //    resolve.extensions).
++                const normal = findFirst(normalCandidates(id));
++                if (normal) {
++                    return done(null);
++                }
++            }
++            // 4. nothing resolved — say exactly what was checked.
++            const checked = moduleIdCandidates(rel).flatMap((id) => [...providerCandidates(id), ...(reuse[id] ? PROVIDER_EXTENSIONS.map((ext) => `${coreRoot}/${id}${reuse[id]}${ext}`) : []), ...normalCandidates(id)]);
++            const message = `@nativescript/core module "${rel}" has no implementation for platform "${platform?.name}". Checked:\n${checked.map((file) => `  - ${file}`).join('\n')}`;
++            log(message);
++            return done(this.error(message));
++        },
++    };
++}
 diff --git a/helpers/project.js b/helpers/project.js
-index f6777fa5e64e667cbc56c7e76c4c32c5ab76a911..fdc1f974884e26030c0084d75c1e51a1e5968db2 100644
+index f6777fa..fdc1f97 100644
 --- a/helpers/project.js
 +++ b/helpers/project.js
 @@ -73,7 +73,11 @@ function denoConfigHasWorkspace(dir) {
@@ -87,8 +815,19 @@ index f6777fa5e64e667cbc56c7e76c4c32c5ab76a911..fdc1f974884e26030c0084d75c1e51a1
              if (existsSync(join(current, marker)))
                  return current;
          }
+diff --git a/helpers/resolver.d.ts b/helpers/resolver.d.ts
+index fdabc8d74e61eb0779b8d620132d2bbe813f0156..55c666548019eaabe98ac4ca9fa1932067e76b9b 100644
+--- a/helpers/resolver.d.ts
++++ b/helpers/resolver.d.ts
+@@ -1,4 +1,5 @@
+ import type { Plugin } from 'vite';
++import type { Platform } from './platform-types.js';
+ export default function NativeScriptPlugin(options: {
+-    platform: 'ios' | 'android' | 'visionos';
++    platform: Platform;
+ }): Plugin;
 diff --git a/helpers/ts-config-paths.js b/helpers/ts-config-paths.js
-index 27013b5c8f78a72b6e6df903ac36f72fc0d75c1a..53a2e7d489ab91593cbec47ee6fb640fc56c786f 100644
+index 27013b5..53a2e7d 100644
 --- a/helpers/ts-config-paths.js
 +++ b/helpers/ts-config-paths.js
 @@ -113,15 +113,20 @@ function resolveTsConfigPath(fullPath, platform, verbose, debugId) {
@@ -140,7 +879,7 @@ index 27013b5c8f78a72b6e6df903ac36f72fc0d75c1a..53a2e7d489ab91593cbec47ee6fb640f
          const basePath = `${fullPath}${ext}`;
          if (fs.existsSync(basePath)) {
 diff --git a/helpers/typescript-check.js b/helpers/typescript-check.js
-index a05696b679b3feecd1bafa267de44b59db559162..e909d6e25b3142f48d13cae2f2c4c8c0dced36e7 100644
+index a05696b..e909d6e 100644
 --- a/helpers/typescript-check.js
 +++ b/helpers/typescript-check.js
 @@ -7,14 +7,16 @@ import { getProjectRootPath, getProjectTSConfigPath } from './project.js';
@@ -214,7 +953,7 @@ index a05696b679b3feecd1bafa267de44b59db559162..e909d6e25b3142f48d13cae2f2c4c8c0
                  const output = ts.formatDiagnosticsWithColorAndContext(diagnostics, getFormatHost(ts));
                  (failOnError ? console.error : console.warn)(output);
 diff --git a/helpers/typescript.js b/helpers/typescript.js
-index fe9c9fe948862def734df7bc5b817a9989155019..8d6b16a7043be959afaa0c1e16aefb09fbf2f142 100644
+index fe9c9fe..8d6b16a 100644
 --- a/helpers/typescript.js
 +++ b/helpers/typescript.js
 @@ -6,23 +6,33 @@ let loaded;
@@ -262,7 +1001,7 @@ index fe9c9fe948862def734df7bc5b817a9989155019..8d6b16a7043be959afaa0c1e16aefb09
  /**
   * Logged once per process. A `@NativeClass` source that is not downleveled
 diff --git a/hmr/client/hot-context.js b/hmr/client/hot-context.js
-index 120bc26fec96d1056701e4c3eb7b78987b40ab8f..f17cea64a1f0f8f87f4c0df856080789ddfa3c14 100644
+index 120bc26..f17cea6 100644
 --- a/hmr/client/hot-context.js
 +++ b/hmr/client/hot-context.js
 @@ -74,6 +74,47 @@ const VERBOSE = (() => {
@@ -325,7 +1064,7 @@ index 120bc26fec96d1056701e4c3eb7b78987b40ab8f..f17cea64a1f0f8f87f4c0df856080789
          return g.__NS_HOT_REGISTRY__;
      }
 diff --git a/hmr/helpers/ast-normalizer.js b/hmr/helpers/ast-normalizer.js
-index 77f5533a289902b644f2dba4c8a558f5a00c8314..5c1d57f34a5e863ae3e684012a99f9bb8796e974 100644
+index 77f5533..5c1d57f 100644
 --- a/hmr/helpers/ast-normalizer.js
 +++ b/hmr/helpers/ast-normalizer.js
 @@ -86,9 +86,10 @@ export function astNormalizeModuleImportsAndHelpers(code, opts) {
@@ -340,8 +1079,220 @@ index 77f5533a289902b644f2dba4c8a558f5a00c8314..5c1d57f34a5e863ae3e684012a99f9bb
          const realIdPrefixed = (src) => {
              if (!src || !src.startsWith('/@id/'))
                  return null;
+diff --git a/hmr/server/boot-graph-crawl.js b/hmr/server/boot-graph-crawl.js
+new file mode 100644
+index 0000000..29ef967
+--- /dev/null
++++ b/hmr/server/boot-graph-crawl.js
+@@ -0,0 +1,206 @@
++import { resolveProjectMainEntryPath } from './vite-plugin.js';
++// Boot graph crawl — server-side pre-warm of the device module graph.
++//
++// NativeScript iOS gives every module fetch a 5-second request budget (async
++// graph-walk and synchronous resolver alike), while a cold Vite transform can
++// take longer — the runtime's async walk then marks the dependency failed,
++// `LoadHttpModuleForUrl` falls back to a blocking synchronous fetch, and
++// hundreds of serial cold transforms blow the boot budget entirely. The
++// device walks the same served-code specifier graph this crawl traverses:
++// every reachable `/ns/*` URL is fetched through the real middleware, which
++// populates the shared transform cache and the /ns/m response memo during
++// the prepare/install window before the app launches. Device requests then
++// hit warm transforms and memoized responses instead of cold pipelines.
++//
++// The crawl only reads: it issues ordinary GETs through the existing
++// middleware, mutates no module state, and never blocks shutdown. Requests
++// carry `x-ns-vite-boot-crawl` so shared transform queueing can keep device
++// demand ahead of warm-up work (see shared-transform-request's priority).
++export const BOOT_CRAWL_HEADER = 'x-ns-vite-boot-crawl';
++const BOOT_CRAWL_HEADER_VALUE = '1';
++// The session descriptor mints recording sessions and is fetched exactly
++// once per device boot — the crawl is warm-up traffic, not a boot signal.
++// The import map is a package-resolution table. Walking its values would
++// queue every mapped package, including host tooling the app never imports.
++const CRAWL_SKIP_PATHS = new Set(['/__ns_dev__/session', '/ns-hmr', '/ns/import-map.json']);
++// `?t=169…` cache-busters are freshly minted per request (same policy as the
++// boot recorder) — crawling them only mints dead variants.
++const VOLATILE_T_PARAM_RE = /[?&]t=\d+(?:&|$)/;
++// Quoted strings in served JS that resolve onto the device's fetchable URL
++// spaces: /ns/* module/bridge routes and the served vendor bundle.
++const CRAWL_URL_RE = /["'`]([^"'`]*?\/(?:ns\/(?!hmr\b)[A-Za-z][^"'`]*|@nativescript\/vendor\.mjs))["'`]/g;
++/**
++ * Extract every `/ns/*` (and vendor bundle) URL the device would fetch from a
++ * served module body. Returns deduplicated `pathname+search` strings relative
++ * to the dev-server origin — the served code emits absolute URLs on the
++ * device-reachable host, but only the path component matters for crawling.
++ */
++export function extractBootCrawlUrls(code) {
++    const urls = new Set();
++    if (typeof code !== 'string' || !code)
++        return urls;
++    for (const match of code.matchAll(CRAWL_URL_RE)) {
++        let pathname;
++        try {
++            pathname = new URL(match[1], 'http://boot-crawl.invalid').pathname;
++        }
++        catch {
++            continue;
++        }
++        if (!pathname)
++            continue;
++        if (CRAWL_SKIP_PATHS.has(pathname))
++            continue;
++        const search = match[1].includes('?') ? match[1].slice(match[1].indexOf('?')) : '';
++        const pathWithSearch = search ? `${pathname}${search}` : pathname;
++        if (VOLATILE_T_PARAM_RE.test(pathWithSearch))
++            continue;
++        urls.add(pathWithSearch);
++    }
++    return urls;
++}
++/**
++ * Seed set covering the dev-client bootstrap (which names the entry-runtime,
++ * hot-context, css-handler, launch-bridge and core-bridge modules), the
++ * single-payload bundles, and the application entry itself.
++ */
++export function bootCrawlSeedPaths(projectRoot) {
++    return [
++        '/__ns_dev__/client',
++        '/@nativescript/vendor.mjs',
++        '/ns/deps-bundle.mjs',
++        '/ns/core-bundle.mjs',
++        '/ns/core',
++        `/ns/m${resolveProjectMainEntryPath(projectRoot)}`,
++    ];
++}
++/**
++ * Walk the served module graph with bounded concurrency. Each 2xx response
++ * body is scanned for child /ns/* specifiers that are queued for their own
++ * fetch, so the traversal reaches exactly the modules the runtime's async
++ * walk would request. `fetchImpl` defaults to global fetch against `origin`
++ * with the crawl header set; `signal` aborts the walk on server shutdown.
++ */
++export async function runBootGraphCrawl(options) {
++    const origin = options.origin;
++    const concurrency = Math.max(1, Math.floor(options.concurrency ?? 6));
++    const maxUrls = Math.max(concurrency, Math.floor(options.maxUrls ?? 3000));
++    const fetchImpl = options.fetchImpl ?? ((path) => fetch(`${origin}${path}`, { headers: { [BOOT_CRAWL_HEADER]: BOOT_CRAWL_HEADER_VALUE }, signal: options.signal }));
++    const visited = new Set();
++    const pending = [];
++    const discovered = new Set();
++    const idleWorkers = new Set();
++    let inFlight = 0;
++    const enqueue = (path) => {
++        if (!path || discovered.has(path))
++            return;
++        if (discovered.size >= maxUrls)
++            return;
++        discovered.add(path);
++        pending.push(path);
++    };
++    for (const seed of options.seeds || []) {
++        enqueue(seed);
++    }
++    const keepAlive = Math.max(1, Math.floor(options.crawlWhileDeviceActive ?? 2));
++    const yieldMs = Math.max(10, Math.floor(options.deviceYieldMs ?? 100));
++    const yieldPause = () => new Promise((resolve) => setTimeout(resolve, yieldMs));
++    const worker = async (workerIndex) => {
++        for (;;) {
++            // Device traffic takes priority: while the app is actively
++            // fetching, excess crawl workers pause so live demand owns the
++            // transform lanes; a small residual keeps warming the tail.
++            // They resume once demand goes quiet — a boot burst or aborted
++            // boot must not retire the crawl while a warming frontier
++            // remains.
++            if (options.signal?.aborted)
++                return;
++            if (workerIndex >= keepAlive && pending.length && options.isDeviceActive?.()) {
++                await yieldPause();
++                continue;
++            }
++            const path = pending.shift();
++            if (!path) {
++                // An outstanding parent may still produce work. Keep idle
++                // workers available for those children.
++                if (inFlight === 0)
++                    return;
++                await new Promise((resolve) => idleWorkers.add(resolve));
++                continue;
++            }
++            inFlight += 1;
++            visited.add(path);
++            try {
++                const response = await fetchImpl(path);
++                if (!response || response.status < 200 || response.status >= 300) {
++                    response?.body?.cancel?.().catch(() => { });
++                    continue;
++                }
++                const body = await response.text();
++                for (const child of extractBootCrawlUrls(body)) {
++                    enqueue(child);
++                }
++            }
++            catch {
++                continue;
++            }
++            finally {
++                inFlight -= 1;
++                if (pending.length || inFlight === 0) {
++                    for (const wake of idleWorkers)
++                        wake();
++                    idleWorkers.clear();
++                }
++            }
++        }
++    };
++    await Promise.all(Array.from({ length: concurrency }, (_v, i) => worker(i)));
++    return { visited };
++}
++/**
++ * Start the background crawl once the dev server is listening. Returns a
++ * handle whose `stop()` aborts the walk; `done` resolves with the visited
++ * path set (or the crawl error, which is logged and never rethrown).
++ */
++export function startBootGraphCrawl(server, options = {}) {
++    const verbose = !!options.verbose;
++    const log = (line) => {
++        if (verbose)
++            console.info(line);
++    };
++    const controller = new AbortController();
++    const state = { done: null, stop: () => controller.abort() };
++    const launch = () => {
++        const address = server.httpServer?.address?.();
++        if (!address || typeof address !== 'object' || !address.port)
++            return;
++        const host = !address.address || address.address === '::' || address.address === '0.0.0.0' || address.address === '::1'
++            ? '127.0.0.1'
++            : address.address;
++        const configuredConcurrency = Number.parseInt(process.env.NS_VITE_HMR_BOOT_CRAWL_CONCURRENCY || '', 10);
++        const concurrency = Number.isFinite(configuredConcurrency) && configuredConcurrency > 0 ? configuredConcurrency : 6;
++        const t0 = Date.now();
++        state.done = runBootGraphCrawl({
++            origin: `http://${host}:${address.port}`,
++            seeds: options.seeds || bootCrawlSeedPaths(server.config?.root || process.cwd()),
++            concurrency,
++            signal: controller.signal,
++            isDeviceActive: options.isDeviceActive,
++        }).then(({ visited }) => {
++            log(`[hmr-ws][boot-crawl] pre-warmed ${visited.size} modules in ${Date.now() - t0}ms`);
++            return visited;
++        }, (error) => {
++            log(`[hmr-ws][boot-crawl] crawl failed (non-fatal): ${error?.message || error}`);
++            return new Set();
++        });
++    };
++    const httpServer = server.httpServer;
++    if (!httpServer)
++        return state;
++    if (httpServer.listening)
++        launch();
++    else
++        httpServer.once('listening', launch);
++    httpServer.once('close', () => controller.abort());
++    return state;
++}
 diff --git a/hmr/server/css-device-module.js b/hmr/server/css-device-module.js
-index 0d7cd968eac690a85411cf3d6a24323a3d3a3992..98094d6ccfb918d00249d8087aebdd994b64244d 100644
+index 0d7cd96..98094d6 100644
 --- a/hmr/server/css-device-module.js
 +++ b/hmr/server/css-device-module.js
 @@ -41,4 +41,15 @@ export function buildCssRegisterSnippet(tag, cssText) {
@@ -362,7 +1313,7 @@ index 0d7cd968eac690a85411cf3d6a24323a3d3a3992..98094d6ccfb918d00249d8087aebdd99
  //# sourceMappingURL=css-device-module.js.map
 \ No newline at end of file
 diff --git a/hmr/server/deps-bundle.js b/hmr/server/deps-bundle.js
-index 395c29e9b9b552fbf30c4a7131121a0d841df116..e2523548534dda72042efe318beeeb05c05f73e5 100644
+index 395c29e..e252354 100644
 --- a/hmr/server/deps-bundle.js
 +++ b/hmr/server/deps-bundle.js
 @@ -53,21 +53,22 @@
@@ -512,7 +1463,7 @@ index 395c29e9b9b552fbf30c4a7131121a0d841df116..e2523548534dda72042efe318beeeb05
          if (!target)
              return { names: null, hasDefault: false };
 diff --git a/hmr/server/device-transform-helpers.js b/hmr/server/device-transform-helpers.js
-index 71574c48f655183af0c9601b020fd1febd63ccb3..0061d9c9e9fe9c6034576eae8449831d19f8ace7 100644
+index 71574c4..0061d9c 100644
 --- a/hmr/server/device-transform-helpers.js
 +++ b/hmr/server/device-transform-helpers.js
 @@ -79,7 +79,11 @@ function bareSpecifierFromFlatDepPath(depPath) {
@@ -529,7 +1480,7 @@ index 71574c48f655183af0c9601b020fd1febd63ccb3..0061d9c9e9fe9c6034576eae8449831d
          return code;
      }
 diff --git a/hmr/server/hmr-module-graph.js b/hmr/server/hmr-module-graph.js
-index 8cff593b8ac8d8eff82ebdd398c1305a8408d308..92f6d194924b288864bcaca4fc42ef805d048e4f 100644
+index 8cff593..92f6d19 100644
 --- a/hmr/server/hmr-module-graph.js
 +++ b/hmr/server/hmr-module-graph.js
 @@ -1,3 +1,4 @@
@@ -567,7 +1518,7 @@ index 8cff593b8ac8d8eff82ebdd398c1305a8408d308..92f6d194924b288864bcaca4fc42ef80
      // app virtual root and known framework/.ts/.js entries already in the graph).
 diff --git a/hmr/server/hmr-module-id.js b/hmr/server/hmr-module-id.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..13a0c29d4b0fad502730062ddba081016514c440
+index 0000000..13a0c29
 --- /dev/null
 +++ b/hmr/server/hmr-module-id.js
 @@ -0,0 +1,30 @@
@@ -602,7 +1553,7 @@ index 0000000000000000000000000000000000000000..13a0c29d4b0fad502730062ddba08101
 +    return id.startsWith('/') ? id : '/' + id;
 +}
 diff --git a/hmr/server/process-code-for-device.js b/hmr/server/process-code-for-device.js
-index 1f02ba5ebb7e89d40eff58d1c395b5ec838f45fe..808ed238e795fd935d2a34623479fc08a285d547 100644
+index 1f02ba5..808ed23 100644
 --- a/hmr/server/process-code-for-device.js
 +++ b/hmr/server/process-code-for-device.js
 @@ -1,3 +1,5 @@
@@ -666,7 +1617,7 @@ index 1f02ba5ebb7e89d40eff58d1c395b5ec838f45fe..808ed238e795fd935d2a34623479fc08
          result = `// [hmr-sanitize] stripped virtual /@id/ side-effect imports\n${result}`;
      }
 diff --git a/hmr/server/rewrite-imports.js b/hmr/server/rewrite-imports.js
-index 51ad398cefe75c918e887bd9506d9152259b957e..57dc2be15705a5ac8b5393852fd5de411a88fd50 100644
+index 51ad398..57dc2be 100644
 --- a/hmr/server/rewrite-imports.js
 +++ b/hmr/server/rewrite-imports.js
 @@ -1,8 +1,9 @@
@@ -894,8 +1845,115 @@ index 51ad398cefe75c918e887bd9506d9152259b957e..57dc2be15705a5ac8b5393852fd5de41
                  if (httpOriginSafe) {
                      return `${prefix}${httpOriginSafe}${httpSpec}${suffix}`;
                  }
+diff --git a/hmr/server/shared-transform-request.js b/hmr/server/shared-transform-request.js
+index 08cf93f..f32614c 100644
+--- a/hmr/server/shared-transform-request.js
++++ b/hmr/server/shared-transform-request.js
+@@ -5,6 +5,7 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+     const queue = [];
+     const maxConcurrent = Math.max(1, Math.floor(options.maxConcurrent ?? 1));
+     const resultCacheTtlMs = Math.max(0, Math.floor(options.resultCacheTtlMs ?? 0));
++    const maxRecentResults = Math.max(1, Math.floor(options.maxRecentResults ?? 512));
+     const getResultCacheKey = options.getResultCacheKey ?? ((url) => url);
+     let activeCount = 0;
+     const getCacheGeneration = (cacheKey) => cacheGenerations.get(cacheKey) ?? 0;
+@@ -36,7 +37,7 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+             expiresAt: Date.now() + resultCacheTtlMs,
+             result,
+         });
+-        if (recentResults.size > 512) {
++        if (recentResults.size > maxRecentResults) {
+             const oldestKey = recentResults.keys().next().value;
+             if (oldestKey) {
+                 recentResults.delete(oldestKey);
+@@ -45,21 +46,31 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+     };
+     const runNext = () => {
+         while (activeCount < maxConcurrent) {
+-            const next = queue.shift();
+-            if (!next) {
++            // Highest priority first; FIFO among equals so device demand (0)
++            // always outranks auxiliary work (< 0) such as the link-check's
++            // nested transforms and the boot graph crawl.
++            let nextIndex = -1;
++            for (let i = 0; i < queue.length; i++) {
++                if (nextIndex === -1 || queue[i].priority > queue[nextIndex].priority) {
++                    nextIndex = i;
++                }
++            }
++            if (nextIndex === -1) {
+                 return;
+             }
++            const next = queue.splice(nextIndex, 1)[0].task;
+             activeCount += 1;
+             next();
+         }
+     };
+-    const schedule = (task) => {
++    const schedule = (task, priority = 0) => {
+         let resolveStarted = null;
+         const started = new Promise((resolve) => {
+             resolveStarted = resolve;
+         });
++        const queueEntry = { task: null, priority };
+         const execution = new Promise((resolve, reject) => {
+-            queue.push(() => {
++            queueEntry.task = () => {
+                 let started;
+                 resolveStarted?.();
+                 try {
+@@ -72,10 +83,11 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+                     activeCount = Math.max(0, activeCount - 1);
+                     runNext();
+                 });
+-            });
++            };
++            queue.push(queueEntry);
+             runNext();
+         });
+-        return { execution, started };
++        return { execution, started, queueEntry };
+     };
+     const withTimeout = (entry, url, timeoutMs) => {
+         if (!(timeoutMs > 0)) {
+@@ -93,7 +105,8 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+             });
+         }));
+     };
+-    const runner = ((url, timeoutMs = 120000) => {
++    const runner = ((url, timeoutMs = 120000, callOptions) => {
++        const priority = Number.isFinite(callOptions?.priority) ? Math.floor(callOptions.priority) : 0;
+         pruneRecentResults();
+         const cacheKey = getResultCacheKey(url);
+         const generation = getCacheGeneration(cacheKey);
+@@ -110,19 +123,23 @@ export function createSharedTransformRequestRunner(transformRequest, onTimeout,
+         // cacheKey.
+         const existingExecution = inFlight.get(cacheKey);
+         if (existingExecution && existingExecution.generation === generation) {
++            // An urgent caller promotes a still-queued low-priority entry.
++            if (existingExecution.queueEntry && priority > existingExecution.queueEntry.priority) {
++                existingExecution.queueEntry.priority = priority;
++            }
+             return withTimeout(existingExecution, url, timeoutMs);
+         }
+         const scheduled = schedule(async () => {
+             const result = await Promise.resolve(transformRequest(url));
+             rememberRecentResult(url, result, generation);
+             return result;
+-        });
++        }, priority);
+         const execution = scheduled.execution.finally(() => {
+             if (inFlight.get(cacheKey)?.execution === execution) {
+                 inFlight.delete(cacheKey);
+             }
+         });
+-        const entry = { execution, started: scheduled.started, cacheKey, generation };
++        const entry = { execution, started: scheduled.started, queueEntry: scheduled.queueEntry, cacheKey, generation };
+         inFlight.set(cacheKey, entry);
+         return withTimeout(entry, url, timeoutMs);
+     });
 diff --git a/hmr/server/transform-cache-invalidation.js b/hmr/server/transform-cache-invalidation.js
-index c4ee7fbd75d8e630e1702b08f4c1b6f7fc4f27bd..27a2e64215c592eec176fe9fdc6f5ccad7a8ca51 100644
+index c4ee7fb..27a2e64 100644
 --- a/hmr/server/transform-cache-invalidation.js
 +++ b/hmr/server/transform-cache-invalidation.js
 @@ -1,3 +1,4 @@
@@ -942,7 +2000,7 @@ index c4ee7fbd75d8e630e1702b08f4c1b6f7fc4f27bd..27a2e64215c592eec176fe9fdc6f5cca
  //# sourceMappingURL=transform-cache-invalidation.js.map
 \ No newline at end of file
 diff --git a/hmr/server/vite-plugin.js b/hmr/server/vite-plugin.js
-index 15c6c7293826767ce7fd45feb6b03cb64a4bdbb5..1f66ca8ae896fad9ee21eabdf3bb75f609bd7132 100644
+index 15c6c72..1f66ca8 100644
 --- a/hmr/server/vite-plugin.js
 +++ b/hmr/server/vite-plugin.js
 @@ -4,7 +4,7 @@ import path from 'path';
@@ -965,7 +2023,7 @@ index 15c6c7293826767ce7fd45feb6b03cb64a4bdbb5..1f66ca8ae896fad9ee21eabdf3bb75f6
          resolveId(id) {
              if (id === VIRTUAL_ID)
 diff --git a/hmr/server/websocket-core-bridge.js b/hmr/server/websocket-core-bridge.js
-index 0d58dfc3e2254656cd910ddf2dde7845dd1cf595..8d57de97e60bbab854737f33391c2c6e345c64de 100644
+index 0d58dfc..8d57de9 100644
 --- a/hmr/server/websocket-core-bridge.js
 +++ b/hmr/server/websocket-core-bridge.js
 @@ -12,10 +12,12 @@ const REGEX_PRECEDING_KEYWORD_RE = /(?:^|[^$\w])(?:return|typeof|instanceof|in|o
@@ -1107,19 +2165,62 @@ index 0d58dfc3e2254656cd910ddf2dde7845dd1cf595..8d57de97e60bbab854737f33391c2c6e
          else {
              i++;
 diff --git a/hmr/server/websocket-module-bindings.js b/hmr/server/websocket-module-bindings.js
-index 00b89ff3ae13b1c2b219a4c35c0450f97ac5ffc9..54c8716bfc5c9a6e2cd9cbee7bbbe9c7fb971943 100644
+index 00b89ff..1357488 100644
 --- a/hmr/server/websocket-module-bindings.js
 +++ b/hmr/server/websocket-module-bindings.js
-@@ -5,7 +5,7 @@ import * as PAT from './constants.js';
+@@ -5,8 +5,8 @@ import * as PAT from './constants.js';
  import { astExtractImportsAndStripTypes } from '../helpers/ast-extract.js';
  import { getProjectRootPath } from '../../helpers/project.js';
  import { extractRootPackageName } from '../shared/package-classifier.js';
 -import { isEsmFrameworkPackageSpecifier, isLikelyNativeScriptPluginSpecifier, isLikelyNativeScriptRuntimePluginSpecifier, normalizeNodeModulesSpecifier, resolveInternalRuntimePluginBareSpecifier, resolveNodeModulesPackageBoundary, resolveVendorFromCandidate, shouldPreserveBareRuntimePluginSubpathImport } from './websocket-module-specifiers.js';
+-import { MODULE_IMPORT_ANALYSIS_PLUGINS } from './websocket-served-module-helpers.js';
 +import { isEsmFrameworkPackageSpecifier, isLikelyNativeScriptPluginSpecifier, isLikelyNativeScriptRuntimePluginSpecifier, normalizeNodeModulesSpecifier, resolveInternalRuntimePluginBareSpecifier, resolveNodeModulesPackageBoundary, resolvePackageInternalVendorFileSpecifier, resolveVendorFromCandidate, shouldPreserveBareRuntimePluginSubpathImport } from './websocket-module-specifiers.js';
- import { MODULE_IMPORT_ANALYSIS_PLUGINS } from './websocket-served-module-helpers.js';
++import { MODULE_IMPORT_ANALYSIS_PLUGINS, parseTopLevelStatements } from './websocket-served-module-helpers.js';
  import { getVendorManifest } from '../shared/vendor/registry.js';
  /**
-@@ -252,6 +252,18 @@ export function ensureNativeScriptModuleBindings(code, options) {
+  * True when a vendor manifest is active and the specifier's root package is
+@@ -28,16 +28,19 @@ function hasExplicitRuntimePluginScriptExtension(segment) {
+     return EXPLICIT_RUNTIME_PLUGIN_SCRIPT_EXT_RE.test(segment);
+ }
+ function collectTopLevelImportRecords(code) {
+-    try {
+-        const ast = babelParse(code, {
+-            sourceType: 'module',
+-            plugins: [...MODULE_IMPORT_ANALYSIS_PLUGINS],
+-        });
+-        const body = ast?.program?.body;
+-        if (!Array.isArray(body)) {
+-            return [];
+-        }
+-        return body
++    let body = parseTopLevelStatements(code);
++    if (!body) {
++        try {
++            body = babelParse(code, {
++                sourceType: 'module',
++                plugins: [...MODULE_IMPORT_ANALYSIS_PLUGINS],
++            })?.program?.body ?? null;
++        } catch {}
++    }
++    if (!Array.isArray(body)) {
++        return [];
++    }
++    return body
+             .filter((node) => node?.type === 'ImportDeclaration' && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
+             .map((node) => {
+             const text = code.slice(node.start, node.end);
+@@ -51,10 +54,6 @@ function collectTopLevelImportRecords(code) {
+                 isTypeOnly: node.importKind === 'type',
+             };
+         });
+-    }
+-    catch {
+-        return [];
+-    }
+ }
+ /** Value re-exports (`export * from 'x'`, `export { a } from 'x'`), as the positions of their source literals. */
+ function collectTopLevelReExportSources(code) {
+@@ -252,6 +251,18 @@ export function ensureNativeScriptModuleBindings(code, options) {
                  canonical = null;
              }
              const runtimePluginSpecifier = isLikelyNativeScriptRuntimePluginSpecifier(canonical || specifier, getProjectRootPath());
@@ -1138,7 +2239,7 @@ index 00b89ff3ae13b1c2b219a4c35c0450f97ac5ffc9..54c8716bfc5c9a6e2cd9cbee7bbbe9c7
              // Preserving a bare vendor id is only correct where the IMPORT MAP
              // exists to route it (main realm). Worker realms have no import map —
              // a preserved bare specifier falls through to the runtime's
-@@ -309,6 +321,14 @@ export function ensureNativeScriptModuleBindings(code, options) {
+@@ -309,6 +320,14 @@ export function ensureNativeScriptModuleBindings(code, options) {
              canonical = null;
          }
          const runtimePluginSpecifier = isLikelyNativeScriptRuntimePluginSpecifier(canonical || specifier, getProjectRootPath());
@@ -1154,7 +2255,7 @@ index 00b89ff3ae13b1c2b219a4c35c0450f97ac5ffc9..54c8716bfc5c9a6e2cd9cbee7bbbe9c7
          // realm's import map; in a worker serve (vendorImportsAsHttp) it must not
          // win over the /ns/m HTTP rewrite.
 diff --git a/hmr/server/websocket-module-specifiers.js b/hmr/server/websocket-module-specifiers.js
-index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d750129c06 100644
+index 0081819..9a91237 100644
 --- a/hmr/server/websocket-module-specifiers.js
 +++ b/hmr/server/websocket-module-specifiers.js
 @@ -1,4 +1,5 @@
@@ -1163,41 +2264,70 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
  import * as path from 'path';
  import * as PAT from './constants.js';
  import { getVendorManifest, resolveVendorSpecifier } from '../shared/vendor/registry.js';
-@@ -328,6 +329,24 @@ export function resolveVendorFromCandidate(specifier) {
+@@ -328,6 +329,34 @@ export function resolveVendorFromCandidate(specifier) {
      }
      return null;
  }
-+const pnpmStoreDirsCache = new Map();
-+// Upstream scans linked checkouts; retain only the app-local pnpm store fallback.
-+function listPnpmStoreNodeModulesDirs(projectRoot) {
-+    const cached = pnpmStoreDirsCache.get(projectRoot);
++const isolatedStoreDirsCache = new Map();
++// Upstream scans linked checkouts; retain only the isolated-store fallback:
++// pnpm's `.pnpm` virtual store and bun's `.bun` store. bun only creates
++// `.bun` at the top node_modules of the install (the workspace root in a
++// monorepo), so the scan walks the project root's ancestors; each store's
++// own `node_modules` dir is bun's flat all-packages hoist, and per-entry
++// `<store>/<pkg@ver>/node_modules` dirs hold the packages it lacks.
++function listIsolatedStoreNodeModulesDirs(projectRoot) {
++    const cached = isolatedStoreDirsCache.get(projectRoot);
 +    if (cached) return cached;
 +    const dirs = [];
-+    const store = path.join(projectRoot, 'node_modules', '.pnpm');
-+    try {
-+        for (const entry of readdirSync(store, { withFileTypes: true })) {
-+            if (entry.isDirectory() && !entry.name.startsWith('.')) {
-+                const dir = path.join(store, entry.name, 'node_modules');
-+                if (existsSync(dir)) dirs.push(dir);
-+            }
++    for (let dir = path.resolve(projectRoot); ; dir = path.dirname(dir)) {
++        for (const storeName of ['.pnpm', '.bun']) {
++            const store = path.join(dir, 'node_modules', storeName);
++            try {
++                for (const entry of readdirSync(store, { withFileTypes: true })) {
++                    if (entry.isDirectory() && !entry.name.startsWith('.')) {
++                        const dir = path.join(store, entry.name, 'node_modules');
++                        if (existsSync(dir)) dirs.push(dir);
++                    }
++                }
++            } catch {}
 +        }
-+    } catch {}
-+    pnpmStoreDirsCache.set(projectRoot, dirs);
++        if (dir === path.dirname(dir)) break;
++    }
++    isolatedStoreDirsCache.set(projectRoot, dirs);
 +    return dirs;
 +}
  const workspaceNodeModulesDirsCache = new Map();
  /**
   * `node_modules` dirs that can hold a package the served URL no longer
-@@ -485,6 +504,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+@@ -357,6 +386,9 @@ function listWorkspaceNodeModulesDirs(workspaceRoot) {
+         }
+     };
+     pushIfPresent(path.join(workspaceRoot, 'node_modules', '.pnpm', 'node_modules'));
++    // bun's isolated layout keeps the same flat hoist at `.bun/node_modules`
++    // — the only on-disk anchor for packages no workspace member links.
++    pushIfPresent(path.join(workspaceRoot, 'node_modules', '.bun', 'node_modules'));
+     for (const groupDir of listSubdirs(workspaceRoot)) {
+         pushIfPresent(path.join(groupDir, 'node_modules'));
+         for (const packageDir of listSubdirs(groupDir)) {
+@@ -485,6 +517,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
                  return fromWorkspaceScan;
          }
      }
-+    const fromPnpmStore = probeNodeModulesTail(listPnpmStoreNodeModulesDirs(projectRoot));
-+    if (fromPnpmStore) return fromPnpmStore;
++    const fromIsolatedStore = probeNodeModulesTail(listIsolatedStoreNodeModulesDirs(projectRoot));
++    if (fromIsolatedStore) return fromIsolatedStore;
      // Linked source checkouts keep private node_modules outside both roots.
      // Only packages the app's own install lacks may come from them: each
      // extension/index variant is resolved separately, so a variant missing
-@@ -533,6 +554,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+@@ -497,7 +531,7 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
+                 if (!root)
+                     return false;
+                 const nodeModules = path.join(path.resolve(root), 'node_modules');
+-                return existsSync(path.join(nodeModules, pkgName)) || existsSync(path.join(nodeModules, '.pnpm', 'node_modules', pkgName));
++                return existsSync(path.join(nodeModules, pkgName)) || existsSync(path.join(nodeModules, '.pnpm', 'node_modules', pkgName)) || existsSync(path.join(nodeModules, '.bun', 'node_modules', pkgName));
+             });
+         if (!installedForApp) {
+             const fromLinkedDeps = probeNodeModulesTail(listLinkedDependencyNodeModulesDirs(projectRoot));
+@@ -533,6 +567,8 @@ export function resolveCandidateFilePath(candidate, projectRoot, workspaceRoot)
   * Returns `null` when the absolute path is outside both roots; the
   * caller should then leave the original `/@fs/` URL alone (defensive).
   */
@@ -1206,7 +2336,7 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
  export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
      if (!spec || !spec.startsWith('/@fs/'))
          return null;
-@@ -566,6 +589,56 @@ export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
+@@ -566,6 +602,56 @@ export function rewriteFsAbsoluteToNsM(spec, projectRoot, workspaceRoot) {
      }
      if (rel === null)
          return null;
@@ -1263,7 +2393,7 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
      return rel === '' ? `/ns/m${querySuffix}` : `/ns/m/${rel}${querySuffix}`;
  }
  /**
-@@ -746,6 +819,26 @@ export function resolveNodeModulesPackageBoundary(nodeModulesSpec, projectRoot)
+@@ -746,6 +832,26 @@ export function resolveNodeModulesPackageBoundary(nodeModulesSpec, projectRoot)
      return resolved;
  }
  const exportsReverseMapCache = new Map();
@@ -1290,7 +2420,7 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
  function resolveExportConditionValue(conditions) {
      if (typeof conditions === 'string')
          return conditions;
-@@ -771,8 +864,8 @@ function getExportsReverseMap(pkgName, projectRoot) {
+@@ -771,8 +877,8 @@ function getExportsReverseMap(pkgName, projectRoot) {
          return cached;
      const map = new Map();
      try {
@@ -1301,7 +2431,7 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
          if (pkgJson.exports && typeof pkgJson.exports === 'object') {
              for (const [entryPoint, conditions] of Object.entries(pkgJson.exports)) {
                  if (entryPoint.includes('*') || entryPoint.endsWith('.json'))
-@@ -973,4 +1066,43 @@ export function resolveVendorRouting(nodeModulesSpec, projectRoot) {
+@@ -973,4 +1079,43 @@ export function resolveVendorRouting(nodeModulesSpec, projectRoot) {
      }
      return { route: 'http' };
  }
@@ -1347,7 +2477,7 @@ index 0081819906b9df7480408697b1afadb149e26e31..ae7ef0adf8b810cbeff74f26bce242d7
  //# sourceMappingURL=websocket-module-specifiers.js.map
 \ No newline at end of file
 diff --git a/hmr/server/websocket-ns-m-request.js b/hmr/server/websocket-ns-m-request.js
-index 0879633dc5ee172f16de82d5d24bebe2f6f7878f..2c3a7476b1fda40bb454aca5041829a095cb4610 100644
+index 0879633..2c3a747 100644
 --- a/hmr/server/websocket-ns-m-request.js
 +++ b/hmr/server/websocket-ns-m-request.js
 @@ -27,10 +27,15 @@ const MODULE_CANDIDATE_EXTS = ['ts', 'js', 'tsx', 'jsx', 'mjs', 'mts', 'cts', 'v
@@ -1440,10 +2570,10 @@ index 0879633dc5ee172f16de82d5d24bebe2f6f7878f..2c3a7476b1fda40bb454aca5041829a0
          transformed = await tryTransformRequest(transformRequest, importHintCandidate, timeoutMs);
          if (transformed?.code) {
 diff --git a/hmr/server/websocket-ns-m.js b/hmr/server/websocket-ns-m.js
-index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7855d2a7f 100644
+index fcdcd69..00e7834 100644
 --- a/hmr/server/websocket-ns-m.js
 +++ b/hmr/server/websocket-ns-m.js
-@@ -6,6 +6,7 @@ import { isRuntimeGraphExcludedPath } from './runtime-graph-filter.js';
+@@ -6,10 +6,11 @@ import { isRuntimeGraphExcludedPath } from './runtime-graph-filter.js';
  import { buildPiniaVendorShim, buildVueVendorShim } from './vendor-bare-module-shims.js';
  import { collapseLegacyNsMTags } from './websocket-ns-m-paths.js';
  import { createNsMRequestContext, resolveFsAnchoredSpec, resolveNsMTransformedModule } from './websocket-ns-m-request.js';
@@ -1451,7 +2581,26 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
  import { setDeviceModuleHeaders } from './route-helpers.js';
  import { RAW_QUERY_PATTERN } from './constants.js';
  import { CSS_MODULE_RE, buildCssRegisterSnippetFromVar, normalizeCssForDevice } from './css-device-module.js';
-@@ -98,7 +99,7 @@ export function registerNsModuleServerRoute(server, options) {
+-import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hoistTopLevelStaticImports, MODULE_IMPORT_ANALYSIS_PLUGINS, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest } from './websocket-served-module-helpers.js';
++import { assertNoOptimizedArtifacts, buildBootProgressSnippet, canonicalizeRtImports, dedupeRtNamedImportsAgainstDestructures, deduplicateLinkerImports, ensureDestructureCoreImports, ensureGuardPlainDynamicImports, ensureVariableDynamicImportHelper, expandStarExports, hoistTopLevelStaticImports, MODULE_IMPORT_ANALYSIS_PLUGINS, wrapCommonJsModuleForDevice, ensureWorkerEntryGlobalsImport, classifyServedRequest, collectStaticImportDefaultIntents } from './websocket-served-module-helpers.js';
+ import { cleanCode, collectImportDependencies, isWorkerEntryModuleId, processCodeForDevice, rewriteImports } from './websocket-device-transform.js';
+ import { REQUIRE_GUARD_SNIPPET } from './require-guard.js';
+ import { getServerOrigin } from './server-origin.js';
+@@ -28,7 +29,12 @@ export function registerNsModuleServerRoute(server, options) {
+     // pipeline. Keyed by a hash of Vite's transform output, so HMR edits
+     // invalidate implicitly. `NS_VITE_HMR_DISABLE_NSM_MEMO=1` opts out.
+     const memoDisabled = process.env.NS_VITE_HMR_DISABLE_NSM_MEMO === '1' || process.env.NS_VITE_HMR_DISABLE_NSM_MEMO === 'true';
+-    const responseMemo = createNsMResponseMemo();
++    // Capacity must cover the boot crawl's whole closure (maxUrls default
++    // 3000) with headroom — the crawl itself fills the memo, and a smaller
++    // LRU evicts the earliest entries, which are exactly the modules the
++    // device fetches first on its own walk of the same graph.
++    const configuredMemoMax = Number.parseInt(process.env.NS_VITE_HMR_NSM_MEMO_MAX || '', 10);
++    const responseMemo = createNsMResponseMemo({ maxEntries: Number.isFinite(configuredMemoMax) && configuredMemoMax > 0 ? configuredMemoMax : 8000 });
+     // Deps bundle (see deps-bundle.ts): once a boot recording exists, the
+     // recorded node_modules closure is served as ONE esbuild payload and the
+     // canonical /ns/m/node_modules/... URLs become thin registry shims.
+@@ -98,7 +104,7 @@ export function registerNsModuleServerRoute(server, options) {
              // internal virtual modules (e.g., \0nsvite:nsconfig-json for
              // ~/package.json) that don't exist on disk and must NOT run
              // through the device post-processing pipeline below.
@@ -1460,7 +2609,7 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
                  try {
                      // First try Vite's transform pipeline directly
                      const vr = await sharedTransformRequest(spec);
-@@ -167,8 +168,21 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -167,8 +173,21 @@ export function registerNsModuleServerRoute(server, options) {
                      // Workspace css outside the vite root must be anchored to /@fs or
                      // `?inline` is denied and the DOM css module (__vite__updateStyle)
                      // is served instead.
@@ -1484,7 +2633,7 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
                      const inlineCode = inlineRes?.code || '';
                      // `?inline` output is `export default "<compiled css>"`.
                      const m = inlineCode.match(/export\s+default\s+("(?:[^"\\]|\\.)*")\s*;?/s);
-@@ -178,7 +192,14 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -178,7 +197,14 @@ export function registerNsModuleServerRoute(server, options) {
                              css = JSON.parse(m[1]);
                          }
                          catch { }
@@ -1500,7 +2649,7 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
                          const out = `// [ns:m][css] ${spec}\n` + `const __ns_css_text__ = ${JSON.stringify(css)};\n` + buildCssRegisterSnippetFromVar(spec, '__ns_css_text__') + `export default __ns_css_text__;\n`;
                          res.statusCode = 200;
                          res.end(out);
-@@ -191,12 +212,27 @@ export function registerNsModuleServerRoute(server, options) {
+@@ -191,14 +217,38 @@ export function registerNsModuleServerRoute(server, options) {
                      if (verbose)
                          console.warn('[ns:m][css] inline compile failed', spec, cssErr?.message);
                  }
@@ -1526,10 +2675,22 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
 +                    console.log('[ns:m] dependency file changed outside the watcher; invalidating transform caches', file);
 +                purgeTransformCachesForHotUpdate({ file, server, sharedTransformRequest, verbose, label: 'ns:m-deps' });
 +            };
++            // The link-check's per-import "does the target export a default"
++            // verdict only depends on the target's served code, not on the
++            // importer — cache it so every barrel importing the same module
++            // doesn't pay a nested transform + AST walk again. Keyed by target
++            // code so an edited file's verdict naturally revalidates.
++            const defaultExportVerdicts = registerNsModuleServerRoute.defaultExportVerdicts ??= new Map();
++            // Boot-crawl traffic is warm-up only: queue it behind live device
++            // demand so a crawling wave can never starve the app's own walk.
++            const crawlPriority = req.headers?.['x-ns-vite-boot-crawl'] ? { priority: -10 } : undefined;
              const transformWithTimeout = async (url, timeoutMs = 120000) => {
-                 const r = await sharedTransformRequest(url, timeoutMs);
+-                const r = await sharedTransformRequest(url, timeoutMs);
++                const r = await sharedTransformRequest(url, timeoutMs, crawlPriority);
                  // A type-only .ts module legitimately transforms to EMPTY code
-@@ -230,6 +266,7 @@ export function registerNsModuleServerRoute(server, options) {
+                 // (e.g. a workspace lib's `interfaces.ts` holding only `export
+                 // type ...`). Every candidate gate in the resolution pipeline
+@@ -230,6 +280,7 @@ export function registerNsModuleServerRoute(server, options) {
                  transformRequest: transformWithTimeout,
                  resolveId: resolvePluginContainerId,
                  loadVirtualId,
@@ -1537,68 +2698,309 @@ index fcdcd69776b3f82d3fc7d8dd26e03856177c933e..ec7c439dcd29af5c341b0bc0146243b7
              });
              let transformed = resolution.transformed;
              const resolvedCandidate = resolution.resolvedCandidate;
-@@ -513,6 +550,8 @@ export function registerNsModuleServerRoute(server, options) {
-                                     continue;
-                                 }
-                                 else if (u.pathname.startsWith('/ns/m')) {
-+                                    // The CSS route synthesizes a default string export after compilation.
-+                                    if (CSS_MODULE_RE.test(u.pathname)) continue;
-                                     // Resolve the import target through the SAME
-                                     // canonical pipeline the /ns/m route itself uses
-                                     // (websocket-ns-m-request.ts) instead of a third
-@@ -532,6 +571,7 @@ export function registerNsModuleServerRoute(server, options) {
-                                                 },
-                                                 resolveId: resolvePluginContainerId,
-                                                 loadVirtualId,
-+                                                notifyServedDependencyFile,
-                                             });
-                                             targetCode = targetResolution.transformed?.code || '';
+@@ -479,91 +530,111 @@ export function registerNsModuleServerRoute(server, options) {
+             try {
+                 const devCheck = process.env.NODE_ENV !== 'production';
+                 if (devCheck) {
+-                    const ast = babelParse(code, {
+-                        sourceType: 'module',
+-                        plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
+-                    });
+-                    const imports = [];
+-                    babelTraverse(ast, {
+-                        ImportDeclaration(p) {
+-                            const src = p.node.source.value;
+-                            if (typeof src !== 'string')
+-                                return;
+-                            const wantsDefault = p.node.specifiers.some((s) => s.type === 'ImportDefaultSpecifier');
+-                            imports.push({ src, wantsDefault });
+-                        },
+-                    });
++                    const imports = collectStaticImportDefaultIntents(code);
+                     // Resolve and verify each static import that asks for default
++                    // Each candidate's target transform + verdict runs
++                    // concurrently (the shared runner dedupes identical
++                    // targets across importers); results are applied in
++                    // import order so the first missing-default importer
++                    // still produces the same thrown module.
++                    const defaultImportChecks = [];
+                     for (const imp of imports) {
+                         if (!imp.wantsDefault)
+                             continue;
+                         // Only check our served endpoints and app modules
+                         if (/^https?:\/\/[^\s]+\/ns\//.test(imp.src) || /^https?:\/\/[^\s]+\/.+/.test(imp.src)) {
+                             const u = new URL(imp.src, 'http://localhost');
+-                            // Fetch target module's sanitized code using server.transformRequest or by routing through our own endpoints heuristically
+-                            let targetCode = '';
+-                            try {
+-                                if (u.pathname.startsWith('/ns/asm')) {
+-                                    // Reconstruct: call our own assembler handler to get code (preferred)
+-                                    const target = await server.transformRequest(imp.src.replace(/^https?:\/\/[^/]+/, ''));
+-                                    targetCode = target?.code || '';
+-                                }
+-                                else if (u.pathname.startsWith('/ns/sfc')) {
+-                                    // Delegator re-exports default from /ns/asm — skip; assembler will be checked when imported by upstream
+-                                    continue;
+-                                }
+-                                else if (u.pathname.startsWith('/ns/m')) {
+-                                    // Resolve the import target through the SAME
+-                                    // canonical pipeline the /ns/m route itself uses
+-                                    // (websocket-ns-m-request.ts) instead of a third
+-                                    // hand-rolled copy of candidate expansion.
+-                                    try {
+-                                        const targetContextResult = createNsMRequestContext(u.pathname, serverRoot, APP_VIRTUAL_WITH_SLASH, monorepoWorkspaceRoot);
+-                                        if (targetContextResult.kind === 'context') {
+-                                            const targetResolution = await resolveNsMTransformedModule({
+-                                                context: targetContextResult.value,
+-                                                transformRequest: async (url) => {
+-                                                    try {
+-                                                        return await server.transformRequest(url);
+-                                                    }
+-                                                    catch {
+-                                                        return null;
+-                                                    }
+-                                                },
+-                                                resolveId: resolvePluginContainerId,
+-                                                loadVirtualId,
+-                                            });
+-                                            targetCode = targetResolution.transformed?.code || '';
++                            defaultImportChecks.push((async () => {
++                                // Fetch target module's sanitized code using server.transformRequest or by routing through our own endpoints heuristically
++                                let targetCode = '';
++                                try {
++                                    if (u.pathname.startsWith('/ns/asm')) {
++                                        // Reconstruct: call our own assembler handler to get code (preferred)
++                                        const target = await sharedTransformRequest(imp.src.replace(/^https?:\/\/[^/]+/, ''), 120000, crawlPriority).catch(() => null);
++                                        targetCode = target?.code || '';
++                                    }
++                                    else if (u.pathname.startsWith('/ns/sfc')) {
++                                        // Delegator re-exports default from /ns/asm — skip; assembler will be checked when imported by upstream
++                                        return null;
++                                    }
++                                    else if (u.pathname.startsWith('/ns/m')) {
++                                        // The CSS route synthesizes a default string export after compilation.
++                                        if (CSS_MODULE_RE.test(u.pathname)) return null;
++                                        // Resolve the import target through the SAME
++                                        // canonical pipeline the /ns/m route itself uses
++                                        // (websocket-ns-m-request.ts) instead of a third
++                                        // hand-rolled copy of candidate expansion.
++                                        try {
++                                            const targetContextResult = createNsMRequestContext(u.pathname, serverRoot, APP_VIRTUAL_WITH_SLASH, monorepoWorkspaceRoot);
++                                            if (targetContextResult.kind === 'context') {
++                                                const targetResolution = await resolveNsMTransformedModule({
++                                                    context: targetContextResult.value,
++                                                    transformRequest: async (url) => {
++                                                        try {
++                                                            return await sharedTransformRequest(url, 120000, crawlPriority);
++                                                        }
++                                                        catch {
++                                                            return null;
++                                                        }
++                                                    },
++                                                    resolveId: resolvePluginContainerId,
++                                                    loadVirtualId,
++                                                    notifyServedDependencyFile,
++                                                });
++                                                targetCode = targetResolution.transformed?.code || '';
++                                            }
                                          }
-@@ -546,7 +586,17 @@ export function registerNsModuleServerRoute(server, options) {
-                             catch { }
-                             if (!targetCode)
-                                 continue;
++                                        catch { }
++                                    }
++                                    else if (u.pathname.startsWith('/ns/rt') || u.pathname.startsWith('/ns/core')) {
++                                        // Bridges export named/default as needed; skip default check
++                                        return null;
+                                     }
+-                                    catch { }
+-                                }
+-                                else if (u.pathname.startsWith('/ns/rt') || u.pathname.startsWith('/ns/core')) {
+-                                    // Bridges export named/default as needed; skip default check
+-                                    continue;
+                                 }
+-                            }
+-                            catch { }
+-                            if (!targetCode)
+-                                continue;
 -                            const hasDefault = /\bexport\s+default\b/.test(targetCode) || /export\s*\{\s*default\s*(?:as\s*default)?\s*\}/.test(targetCode);
-+                            // Inspect exports, not source text: compilers emit aliases such as
-+                            // `export { Screen as default }`, and comments/strings are not exports.
-+                            const targetAst = babelParse(targetCode, {
-+                                sourceType: 'module',
-+                                plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
-+                            });
-+                            const hasDefault = targetAst.program.body.some((node) =>
-+                                node.type === 'ExportDefaultDeclaration' ||
-+                                (node.type === 'ExportNamedDeclaration' && node.exportKind !== 'type' &&
-+                                    node.specifiers.some((specifier) => specifier.exportKind !== 'type' &&
-+                                        (specifier.exported?.name === 'default' || specifier.exported?.value === 'default'))));
-                             if (!hasDefault) {
-                                 // CJS/UMD modules won't have `export default` — they get CJS-wrapped
-                                 // by the serving pipeline. Only warn, don't fatally block the importer.
+-                            if (!hasDefault) {
+-                                // CJS/UMD modules won't have `export default` — they get CJS-wrapped
+-                                // by the serving pipeline. Only warn, don't fatally block the importer.
+-                                const hasCjsPattern = /\bmodule\s*\.\s*exports\b/.test(targetCode) || /\bexports\s*\.\s*\w/.test(targetCode);
+-                                if (hasCjsPattern) {
+-                                    if (verbose) {
+-                                        console.warn(`[ns:m][link-check] CJS module without export default: ${u.pathname} (will be CJS-wrapped at serve time)`);
++                                catch { }
++                                if (!targetCode)
++                                    return null;
++                                // Inspect exports, not source text: compilers emit aliases such as
++                                // `export { Screen as default }`, and comments/strings are not exports.
++                                const verdictKey = u.pathname + '\0' + targetCode.length + '\0' + targetCode.slice(0, 64);
++                                let hasDefault = defaultExportVerdicts.get(verdictKey);
++                                if (hasDefault === undefined) {
++                                    const targetAst = babelParse(targetCode, {
++                                        sourceType: 'module',
++                                        plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
++                                    });
++                                    hasDefault = targetAst.program.body.some((node) =>
++                                    node.type === 'ExportDefaultDeclaration' ||
++                                    (node.type === 'ExportNamedDeclaration' && node.exportKind !== 'type' &&
++                                        node.specifiers.some((specifier) => specifier.exportKind !== 'type' &&
++                                            (specifier.exported?.name === 'default' || specifier.exported?.value === 'default'))));
++                                    if (defaultExportVerdicts.size > 4096) {
++                                        defaultExportVerdicts.clear();
+                                     }
+-                                    continue;
++                                    defaultExportVerdicts.set(verdictKey, hasDefault);
+                                 }
+-                                const msg = `[link-check] Missing default export in ${u.pathname}${u.search} (imported by ${resolvedCandidate || spec})`;
+-                                // Emit a module that throws to surface the exact offender
+-                                res.statusCode = 200;
+-                                res.end(`throw new Error(${JSON.stringify(msg)});\nexport {};`);
+-                                return;
++                                return { u, targetCode, hasDefault };
++                            })());
++                        }
++                    }
++                    for (const check of await Promise.all(defaultImportChecks)) {
++                        if (!check || check.hasDefault)
++                            continue;
++                        const { u, targetCode } = check;
++                        // CJS/UMD modules won't have `export default` — they get CJS-wrapped
++                        // by the serving pipeline. Only warn, don't fatally block the importer.
++                        const hasCjsPattern = /\bmodule\s*\.\s*exports\b/.test(targetCode) || /\bexports\s*\.\s*\w/.test(targetCode);
++                        if (hasCjsPattern) {
++                            if (verbose) {
++                                console.warn(`[ns:m][link-check] CJS module without export default: ${u.pathname} (will be CJS-wrapped at serve time)`);
+                             }
++                            continue;
+                         }
++                        const msg = `[link-check] Missing default export in ${u.pathname}${u.search} (imported by ${resolvedCandidate || spec})`;
++                        // Emit a module that throws to surface the exact offender
++                        res.statusCode = 200;
++                        res.end(`throw new Error(${JSON.stringify(msg)});\nexport {};`);
++                        return;
+                     }
+                 }
+             }
 diff --git a/hmr/server/websocket-served-module-helpers.js b/hmr/server/websocket-served-module-helpers.js
-index b9e3ab67eb4ae7c9b12bc4b02b9aa3660d712644..f857f4a5a5956af229e447ed04bf1a52a90c6399 100644
+index b9e3ab6..8d5c3ad 100644
 --- a/hmr/server/websocket-served-module-helpers.js
 +++ b/hmr/server/websocket-served-module-helpers.js
-@@ -105,8 +105,8 @@ export function classifyServedRequest(spec, resolvedId) {
+@@ -1,7 +1,10 @@
+ import { parse as babelParse } from '@babel/parser';
++import traverse from '@babel/traverse';
++import { parseAst } from 'vite';
+ import * as t from '@babel/types';
+ import { existsSync, readFileSync } from 'fs';
+ import * as path from 'path';
++const babelTraverse = traverse?.default || traverse;
+ import * as PAT from './constants.js';
+ import { isDeepCoreSubpath } from './core-sanitize.js';
+ import { getCjsNamedExports } from '../helpers/cjs-named-exports.js';
+@@ -105,40 +108,82 @@ export function classifyServedRequest(spec, resolvedId) {
      return classifyServedModule(spec);
  }
  export const MODULE_IMPORT_ANALYSIS_PLUGINS = ['typescript', 'jsx', 'importMeta', 'topLevelAwait', 'classProperties', 'classPrivateProperties', 'classPrivateMethods', 'decorators-legacy'];
 -export function collectTopLevelImportRecords(code) {
 -    if (!code || typeof code !== 'string' || !/\bimport\b/.test(code)) {
+-        return [];
+-    }
++/**
++ * Top-level statements via Vite's native (Oxc) parser. Babel's block-comment
++ * line tracking rescans to the next line break for every comment, so long
++ * minified lines with many comments parse quadratically. Returns null when
++ * Oxc rejects the code so callers can fall back to Babel.
++ */
++export function parseTopLevelStatements(code) {
+     try {
+-        const ast = babelParse(code, {
+-            sourceType: 'module',
+-            plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
+-        });
+-        const body = ast?.program?.body;
+-        if (!Array.isArray(body)) {
+-            return [];
++        const ast = parseAst(code, { lang: 'tsx' });
++        return Array.isArray(ast?.body) ? ast.body : null;
++    } catch {
++        return null;
++    }
++}
++/**
++ * Static import sources and whether each asks for a default binding.
++ */
++export function collectStaticImportDefaultIntents(code) {
++    const body = parseTopLevelStatements(code);
++    if (body) {
++        const imports = [];
++        for (const node of body) {
++            if (node?.type !== 'ImportDeclaration' || typeof node.source?.value !== 'string')
++                continue;
++            imports.push({ src: node.source.value, wantsDefault: Array.isArray(node.specifiers) && node.specifiers.some((s) => s?.type === 'ImportDefaultSpecifier') });
+         }
+-        return body
+-            .filter((node) => t.isImportDeclaration(node) && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
++        return imports;
++    }
++    const ast = babelParse(code, {
++        sourceType: 'module',
++        plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
++    });
++    const imports = [];
++    babelTraverse(ast, {
++        ImportDeclaration(p) {
++            const src = p.node.source.value;
++            if (typeof src !== 'string')
++                return;
++            imports.push({ src, wantsDefault: p.node.specifiers.some((s) => s.type === 'ImportDefaultSpecifier') });
++        },
++    });
++    return imports;
++}
 +export function collectTopLevelImportRecords(code, includeReExports = false) {
 +    if (!code || typeof code !== 'string' || !(includeReExports ? /\b(?:import|export)\b/ : /\bimport\b/).test(code)) {
-         return [];
-     }
-     try {
-@@ -119,7 +119,7 @@ export function collectTopLevelImportRecords(code) {
-             return [];
-         }
-         return body
--            .filter((node) => t.isImportDeclaration(node) && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
-+            .filter((node) => (t.isImportDeclaration(node) || (includeReExports && (t.isExportNamedDeclaration(node) || t.isExportAllDeclaration(node)))) && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
++        return [];
++    }
++    let body = parseTopLevelStatements(code);
++    if (!body) {
++        try {
++            body = babelParse(code, {
++                sourceType: 'module',
++                plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
++            })?.program?.body ?? null;
++        } catch {}
++    }
++    if (!Array.isArray(body)) {
++        return [];
++    }
++    return body
++            .filter((node) => (node?.type === 'ImportDeclaration' || (includeReExports && (node?.type === 'ExportNamedDeclaration' || node?.type === 'ExportAllDeclaration'))) && typeof node.start === 'number' && typeof node.end === 'number' && typeof node.source?.value === 'string')
              .map((node) => ({
              start: node.start,
              end: node.end,
+             text: code.slice(node.start, node.end),
+             source: node.source.value,
+-            hasOnlyNamedSpecifiers: Array.isArray(node.specifiers) && node.specifiers.length > 0 && node.specifiers.every((spec) => t.isImportSpecifier(spec)),
++            hasOnlyNamedSpecifiers: Array.isArray(node.specifiers) && node.specifiers.length > 0 && node.specifiers.every((spec) => spec?.type === 'ImportSpecifier'),
+             namedBindings: Array.isArray(node.specifiers)
+                 ? node.specifiers
+-                    .filter((spec) => t.isImportSpecifier(spec) && typeof spec.start === 'number' && typeof spec.end === 'number')
++                    .filter((spec) => spec?.type === 'ImportSpecifier' && typeof spec.start === 'number' && typeof spec.end === 'number')
+                     .map((spec) => ({
+-                    importedName: t.isIdentifier(spec.imported) ? spec.imported.name : String(spec.imported?.value || ''),
++                    importedName: spec.imported?.type === 'Identifier' ? spec.imported.name : String(spec.imported?.value || ''),
+                     text: code.slice(spec.start, spec.end),
+                 }))
+                 : [],
+         }));
+-    }
+-    catch {
+-        return [];
+-    }
+ }
+ export function hoistTopLevelStaticImports(code) {
+     const imports = collectTopLevelImportRecords(code);
 diff --git a/hmr/server/websocket.js b/hmr/server/websocket.js
-index e6a14437f8990e2c631f23eb8db21aa0b28b5759..2b9fb450511b6e114b6e7e7ac8a48831b4a09dc9 100644
+index e6a1443..eb43e08 100644
 --- a/hmr/server/websocket.js
 +++ b/hmr/server/websocket.js
 @@ -1,3 +1,5 @@
@@ -1607,7 +3009,38 @@ index e6a14437f8990e2c631f23eb8db21aa0b28b5759..2b9fb450511b6e114b6e7e7ac8a48831
  import { readFileSync } from 'fs';
  import { WebSocketServer } from 'ws';
  import * as path from 'path';
-@@ -341,6 +343,13 @@ function createHmrWebSocketPlugin(opts, strategy) {
+@@ -35,6 +37,7 @@ import { cleanCode, collectImportDependencies, rewriteImports, shouldRemapImport
+ import { classifyBootRoute, createColdBootRequestCounter, formatPopulateInitialGraphSummary, formatServerStartupBanner } from './perf-instrumentation.js';
+ import { isCoreGlobalsReference, isNativeScriptCoreModule, isNativeScriptPluginModule, resolveVendorFromCandidate } from './websocket-module-specifiers.js';
+ import { createSharedTransformRequestRunner } from './shared-transform-request.js';
++import { startBootGraphCrawl } from './boot-graph-crawl.js';
+ import { maybeSendConnectCssSync } from './css-connect-sync.js';
+ import { isSocketClientOpen } from './socket-utils.js';
+ import { getGlobalScope } from '../shared/runtime/global-scope.js';
+@@ -171,6 +174,12 @@ function createHmrWebSocketPlugin(opts, strategy) {
+     // set so the next boot's closure/archive covers node_modules bodies the
+     // graph walk cannot see. Created in configureServer (needs the root).
+     let bootRecorder = null;
++    // Live device demand for the boot crawl: in-flight non-crawl requests
++    // plus a trailing quiet window count as active. A plain "seen" latch
++    // would park excess crawl workers forever after first contact — the
++    // crawl must keep warming through inter-request gaps and after aborted
++    // boots or the warm frontier never reaches the device.
++    const deviceTraffic = { inflight: 0, quietUntil: 0 };
+     // Single source for the strategy-hook dependency bag: `handleHotUpdate`
+     // (the Vite hook) and the device custom-event dispatch (`configureServer`'s
+     // ws message pump) must hand strategies the exact same context.
+@@ -224,7 +233,8 @@ function createHmrWebSocketPlugin(opts, strategy) {
+         // constructed yet.
+         const bulkTransform = (rel) => {
+             if (sharedTransformRequest) {
+-                return sharedTransformRequest(rel);
++                // Background warm-up: queue behind live device/boot demand.
++                return sharedTransformRequest(rel, 120000, { priority: -5 });
+             }
+             return server.transformRequest(rel);
+         };
+@@ -341,6 +351,13 @@ function createHmrWebSocketPlugin(opts, strategy) {
                          // to reach the device, since they drive the
                          // in-place `ɵɵreplaceMetadata` template-swap path.
                          // Filter the relay to those.
@@ -1621,8 +3054,70 @@ index e6a14437f8990e2c631f23eb8db21aa0b28b5759..2b9fb450511b6e114b6e7e7ac8a48831
                          if (normalized.type !== 'custom')
                              return;
                          // Root-component guard. Analog's in-place
+@@ -435,11 +452,19 @@ function createHmrWebSocketPlugin(opts, strategy) {
+             // is safe. Override with `NS_VITE_HMR_TRANSFORM_CACHE_MS`.
+             const configuredTransformCacheMs = Number.parseInt(process.env.NS_VITE_HMR_TRANSFORM_CACHE_MS || '', 10);
+             const transformCacheMs = Number.isFinite(configuredTransformCacheMs) && configuredTransformCacheMs >= 0 ? configuredTransformCacheMs : 60000;
++            // The recent-results cache sits under every transform — including
++            // the /ns/core/* per-module fallbacks the response memo never
++            // sees. It must hold the boot crawl's whole closure (maxUrls
++            // default 3000): a smaller FIFO cap evicts warmed entries before
++            // the device fetches them on the next boot.
++            const configuredTransformCacheMax = Number.parseInt(process.env.NS_VITE_HMR_TRANSFORM_CACHE_MAX || '', 10);
++            const transformCacheMax = Number.isFinite(configuredTransformCacheMax) && configuredTransformCacheMax > 0 ? configuredTransformCacheMax : 4096;
+             sharedTransformRequest = createSharedTransformRequestRunner((url) => server.transformRequest(url), (url, timeoutMs) => {
+                 console.warn('[ns:m] slow transformRequest for', url, '(>' + timeoutMs + 'ms)');
+             }, {
+                 maxConcurrent: transformConcurrency,
+                 resultCacheTtlMs: transformCacheMs,
++                maxRecentResults: transformCacheMax,
+                 getResultCacheKey: (url) => canonicalizeTransformRequestCacheKey(url, pluginRoot || process.cwd()),
+             });
+             // Startup banner — prints once per dev server process (verbose only)
+@@ -501,6 +526,19 @@ function createHmrWebSocketPlugin(opts, strategy) {
+                     // Boot recording sees every request first: the `/__ns_dev__/session`
+                     // boot signal opens a recording window, prefetchable module routes
+                     // get recorded on 2xx completion.
++                    if (!req.headers?.['x-ns-vite-boot-crawl']) {
++                        deviceTraffic.inflight += 1;
++                        let released = false;
++                        const endDeviceRequest = () => {
++                            if (released)
++                                return;
++                            released = true;
++                            deviceTraffic.inflight -= 1;
++                            deviceTraffic.quietUntil = Date.now() + 1500;
++                        };
++                        res.once('finish', endDeviceRequest);
++                        res.once('close', endDeviceRequest);
++                    }
+                     const finishRecord = bootRecorder?.noteRequest(`${urlObj.pathname}${urlObj.search || ''}`);
+                     if (finishRecord) {
+                         const recordOnce = () => finishRecord(res.statusCode || 0);
+@@ -796,6 +834,21 @@ function createHmrWebSocketPlugin(opts, strategy) {
+                     ensureInitialGraphPopulationStarted(server);
+                 }
+                 catch { }
++                // Pre-warm the device module graph over the same /ns/*
++                // middleware the app will hit. NativeScript iOS gives every
++                // module fetch a 5s request budget; a cold transform can
++                // exceed it, so the runtime's async walk times out and
++                // collapses into serial blocking sync fetches that abort the
++                // boot. Crawling during the prepare/install window leaves the
++                // transform cache and /ns/m memo warm for the device's walk.
++                // Crawl transforms queue behind live device demand
++                // (priority -10) and the walk aborts on server close.
++                if (process.env.NS_VITE_HMR_DISABLE_BOOT_CRAWL !== '1' && process.env.NS_VITE_HMR_DISABLE_BOOT_CRAWL !== 'true') {
++                    try {
++                        startBootGraphCrawl(server, { verbose, isDeviceActive: () => deviceTraffic.inflight > 0 || Date.now() < deviceTraffic.quietUntil });
++                    }
++                    catch { }
++                }
+             };
+         },
+         async handleHotUpdate(ctx) {
 diff --git a/hmr/shared/vendor/manifest-collect.js b/hmr/shared/vendor/manifest-collect.js
-index 7b3afd4af098cc8587851b04188f6b1c3d5541bc..8951fe0d26c6cd73ad713bf672ca242437678afd 100644
+index 7b3afd4..d77d547 100644
 --- a/hmr/shared/vendor/manifest-collect.js
 +++ b/hmr/shared/vendor/manifest-collect.js
 @@ -527,7 +527,7 @@ export function collectVendorModules(projectRoot, platform, flavor) {
@@ -1796,7 +3291,7 @@ index 7b3afd4af098cc8587851b04188f6b1c3d5541bc..8951fe0d26c6cd73ad713bf672ca2424
      for (const cand of candidates) {
          const abs = path.resolve(pkgDir, cand);
          const ext = path.extname(cand);
-@@ -889,25 +925,47 @@ function classifyPackageEntry(name, projectRequire, platform) {
+@@ -889,25 +925,49 @@ function classifyPackageEntry(name, projectRequire, platform) {
              continue;
          }
          if (!ext) {
@@ -1837,13 +3332,15 @@ index 7b3afd4af098cc8587851b04188f6b1c3d5541bc..8951fe0d26c6cd73ad713bf672ca2424
 +// and pnpm's bin shims (`node_modules/.bin/ns`, `xplat`) export NODE_PATH
 +// containing the hidden `.pnpm/node_modules` hoist, where phantom copies of
 +// other importers' dependencies (e.g. a package only a different workspace
-+// app uses) look installed but are unresolvable at bundle time.
++// app uses) look installed but are unresolvable at bundle time. bun's
++// isolated layout keeps the same phantom class at `.bun/node_modules`.
 +function isAlwaysIncludeInstalled(name, projectRoot) {
 +    let dir = projectRoot;
 +    for (;;) {
-+        const inPnpmHiddenHoist =
-+            path.basename(dir) === '.pnpm' && path.basename(path.dirname(dir)) === 'node_modules';
-+        if (!inPnpmHiddenHoist && fs.existsSync(path.join(dir, 'node_modules', name, 'package.json'))) {
++        const inHiddenHoist =
++            (path.basename(dir) === '.pnpm' || path.basename(dir) === '.bun') &&
++            path.basename(path.dirname(dir)) === 'node_modules';
++        if (!inHiddenHoist && fs.existsSync(path.join(dir, 'node_modules', name, 'package.json'))) {
 +            return true;
 +        }
 +        const parent = path.dirname(dir);
@@ -1855,15 +3352,14 @@ index 7b3afd4af098cc8587851b04188f6b1c3d5541bc..8951fe0d26c6cd73ad713bf672ca2424
  }
  function canResolveDependencyPackageJson(specifier, projectRequire) {
      try {
-@@ -939,4 +997,3 @@ function parseEnvList(value) {
+@@ -939,4 +999,3 @@ function parseEnvList(value) {
          .map((token) => token.trim())
          .filter(Boolean);
  }
-\ No newline at end of file
 -//# sourceMappingURL=manifest-collect.js.map
 \ No newline at end of file
 diff --git a/hmr/shared/vendor/manifest.js b/hmr/shared/vendor/manifest.js
-index 54ba11ef9c329df049fa93b01b2ce47c9fb1ac3e..f7e3d0d1bd71919584834ef5a56e42f74ad2cf28 100644
+index 54ba11e..f7e3d0d 100644
 --- a/hmr/shared/vendor/manifest.js
 +++ b/hmr/shared/vendor/manifest.js
 @@ -6,7 +6,7 @@ import { collectVendorModules } from './manifest-collect.js';
@@ -1886,7 +3382,7 @@ index 54ba11ef9c329df049fa93b01b2ce47c9fb1ac3e..f7e3d0d1bd71919584834ef5a56e42f7
          // Stub compiled `.node` addons (fsevents & co.) — unloadable by esbuild and
          // unrunnable on device; a throwing stub preserves optional-dep semantics.
 diff --git a/hmr/shared/vendor/vendor-esbuild-plugins.js b/hmr/shared/vendor/vendor-esbuild-plugins.js
-index 4855a85322188435072c21bb72c60ea16d514b37..9a45d264cda57c376239dfe124049b7cb95c34b8 100644
+index 4855a85..cd3c60f 100644
 --- a/hmr/shared/vendor/vendor-esbuild-plugins.js
 +++ b/hmr/shared/vendor/vendor-esbuild-plugins.js
 @@ -5,6 +5,7 @@ import { readFile } from 'fs/promises';
@@ -1897,7 +3393,7 @@ index 4855a85322188435072c21bb72c60ea16d514b37..9a45d264cda57c376239dfe124049b7c
  export function createVendorEsbuildPlugin(projectRoot) {
      return {
          name: 'ns-vendor-resolver',
-@@ -419,6 +420,119 @@ export function angularLinkerEsbuildPlugin(projectRoot) {
+@@ -419,6 +420,120 @@ export function angularLinkerEsbuildPlugin(projectRoot) {
   * the try/catch-optional semantics instead of masking real missing modules
   * with `undefined` exports.
   */
@@ -1930,11 +3426,11 @@ index 4855a85322188435072c21bb72c60ea16d514b37..9a45d264cda57c376239dfe124049b7c
 +// Is the package physically installed? Walk Node's node_modules lookup
 +// chain from the importer, then the project root. Presence is judged by the
 +// package DIRECTORY (its package.json file), never by entry resolution.
-+// pnpm's hidden hoist (`<root>/node_modules/.pnpm/node_modules/<pkg>`) does
-+// not count: those entries are phantom copies of other importers'
-+// dependencies, not packages installed for this importer — an unrelated
-+// workspace app's hoisted copy (e.g. a Windows-only package) must not
-+// disable the alias.
++// The package managers' hidden hoists (`<root>/node_modules/.pnpm/node_modules/<pkg>`,
++// bun's `<root>/node_modules/.bun/node_modules/<pkg>`) do not count: those
++// entries are phantom copies of other importers' dependencies, not packages
++// installed for this importer — an unrelated workspace app's hoisted copy
++// (e.g. a Windows-only package) must not disable the alias.
 +const esbuildPackagePresenceCache = new Map();
 +const isEsbuildPackageInstalled = (pkgName, fromDir, projectRoot) => {
 +    const cacheKey = `${pkgName}\0${fromDir}`;
@@ -1944,9 +3440,10 @@ index 4855a85322188435072c21bb72c60ea16d514b37..9a45d264cda57c376239dfe124049b7c
 +    let present = false;
 +    let dir = fromDir;
 +    for (;;) {
-+        const inPnpmHiddenHoist =
-+            path.basename(dir) === '.pnpm' && path.basename(path.dirname(dir)) === 'node_modules';
-+        if (!inPnpmHiddenHoist &&
++        const inHiddenHoist =
++            (path.basename(dir) === '.pnpm' || path.basename(dir) === '.bun') &&
++            path.basename(path.dirname(dir)) === 'node_modules';
++        if (!inHiddenHoist &&
 +            fs.existsSync(path.join(dir, 'node_modules', pkgName, 'package.json'))) {
 +            present = true;
 +            break;
@@ -2017,3 +3514,19 @@ index 4855a85322188435072c21bb72c60ea16d514b37..9a45d264cda57c376239dfe124049b7c
  export function createOptionalDependencyStubEsbuildPlugin(projectRoot) {
      const requireFromProject = createRequire(path.join(projectRoot, 'package.json'));
      // `@scope/name/sub` → `@scope/name`; `pkg/sub` → `pkg`; `.prisma/client/…` → `.prisma`.
+diff --git a/package.json b/package.json
+index 6d272635271153f074e108183e091945e91e54d5..ffa2cab1f121c1f07ad953371a32ea9efff658a5 100644
+--- a/package.json
++++ b/package.json
+@@ -59,6 +59,11 @@
+       "import": "./configuration/base.js",
+       "default": "./configuration/base.js"
+     },
++    "./platforms": {
++      "types": "./helpers/platforms.d.ts",
++      "import": "./helpers/platforms.js",
++      "default": "./helpers/platforms.js"
++    },
+     "./framework": {
+       "types": "./framework.d.ts",
+       "import": "./framework.js",

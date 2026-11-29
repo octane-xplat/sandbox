@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"customConditions": ["macos"],
+		"moduleSuffixes": [".macos", ""],
+		"lib": ["ESNext", "DOM"],
+		"types": ["@nativescript/macos-node-api"],
+		"paths": {}
+	},
+	"files": [],
+	"include": ["src/macos/**/*.tsrx"]
+}

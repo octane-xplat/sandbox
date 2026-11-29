@@ -1,5 +1,6 @@
 node_modules
 dist
+/artifacts/macos-universal/
 platforms/
 hooks/
 .xplat/

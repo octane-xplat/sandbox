@@ -22,31 +22,38 @@
 		"workshop": "xplat workshop dev --target web",
 		"dev:octane": "node links/dev-octane.cjs",
 		"test:links": "node --test links/octane.test.cjs",
-		"dev:published": "node links/published.cjs"
+		"dev:published": "node links/published.cjs",
+		"typecheck:macos": "tsc --runExternalCode --noEmit -p tsconfig.macos.json",
+		"build:macos": "xplat build --targets macos"
 	},
 	"dependencies": {
-		"@nativescript-community/octane": "catalog:xplat",
 		"@nativescript/core": "catalog:xplat",
+		"@nativescript/macos-node-api": "catalog:xplat",
 		"@octane-xplat/jsx": "catalog:xplat",
+		"@octane-xplat/macos-appkit": "catalog:xplat",
 		"@octane-xplat/nativescript-mason-core": "catalog:xplat",
+		"@octane-xplat/nativescript-octane": "catalog:xplat",
 		"@octane-xplat/platform": "catalog:xplat",
 		"@octane-xplat/ui": "catalog:xplat",
 		"@valor/nativescript-websockets": "catalog:xplat",
 		"octane": "catalog:xplat"
 	},
 	"devDependencies": {
-		"@nativescript-community/vite-octane": "catalog:xplat",
 		"@nativescript/android": "catalog:xplat",
 		"@nativescript/ios": "catalog:xplat",
 		"@nativescript/types": "catalog:xplat",
 		"@nativescript/unit-test-runner": "catalog:xplat",
 		"@nativescript/vite": "catalog:xplat",
+		"@octane-xplat/cli": "catalog:xplat",
+		"@octane-xplat/macos-build": "catalog:xplat",
+		"@octane-xplat/vite-octane": "catalog:xplat",
 		"@octane-xplat/workshop": "catalog:xplat",
 		"@octanejs/vite-plugin": "catalog:xplat",
 		"@tsrx/oxc": "catalog:xplat",
 		"jsdom": "catalog:xplat",
 		"nativescript": "catalog:xplat",
 		"octane-xplat": "catalog:xplat",
+		"typescript": "catalog:xplat",
 		"typescript-classic": "catalog:xplat",
 		"vite": "catalog:xplat",
 		"vitest": "catalog:xplat"
@@ -60,5 +67,21 @@
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/octane-xplat/sandbox.git"
+	},
+	"xplat": {
+		"targets": {
+			"macos": {
+				"runtime": "appkit-node-api",
+				"package": {
+					"productName": "Sandbox Button Smoke",
+					"bundleIdentifier": "org.octane-xplat.sandbox.button-smoke",
+					"executableName": "SandboxButtonSmoke",
+					"version": "0.1.0",
+					"minimumSystemVersion": "13.5",
+					"viteConfig": "vite.config.macos.mts",
+					"bundleFile": "dist/package-build/main.cjs"
+				}
+			}
+		}
 	}
 }

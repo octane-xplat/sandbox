@@ -1,26 +1,31 @@
 packages: []
 catalogs:
   xplat:
-    "@nativescript-community/octane": 0.2.5
-    "@nativescript-community/vite-octane": 0.2.1
     "@nativescript/android": 9.1.1
     "@nativescript/core": 9.1.3
     "@nativescript/ios": 9.1.0
+    "@nativescript/macos-node-api": 0.5.0-beta.0
     "@nativescript/types": 9.1.4
     "@nativescript/unit-test-runner": 5.0.0
     "@nativescript/vite": 8.0.20
-    "@octane-xplat/jsx": 0.20.0
-    "@octane-xplat/nativescript-mason-core": 1.0.0-beta.7
-    "@octane-xplat/platform": 0.20.0
-    "@octane-xplat/ui": 0.20.0
-    "@octane-xplat/workshop": 0.20.0
-    "@octanejs/vite-plugin": 0.5.0
-    "@tsrx/oxc": 0.20.0
+    "@octane-xplat/cli": 0.0.0-nightly.g852be0c
+    "@octane-xplat/jsx": 0.0.0-nightly.g852be0c
+    "@octane-xplat/macos-appkit": 0.0.0-nightly.g852be0c
+    "@octane-xplat/macos-build": 0.0.0-nightly.g852be0c
+    "@octane-xplat/nativescript-mason-core": 1.0.0-beta.13
+    "@octane-xplat/nativescript-octane": 0.0.0-nightly.g852be0c
+    "@octane-xplat/platform": 0.0.0-nightly.g852be0c
+    "@octane-xplat/ui": 0.0.0-nightly.g852be0c
+    "@octane-xplat/vite-octane": 0.0.0-nightly.g852be0c
+    "@octane-xplat/workshop": 0.0.0-nightly.g852be0c
+    "@octanejs/vite-plugin": 0.6.6
+    "@tsrx/oxc": 0.24.0
     "@valor/nativescript-websockets": 2.0.3
     jsdom: 30.1.1
     nativescript: 9.1.1
-    octane: 0.16.3
-    octane-xplat: 0.20.0
+    octane: 0.23.2
+    octane-xplat: 0.0.0-nightly.g852be0c
+    typescript: 7.1.0-dev.20261121.1
     typescript-classic: npm:typescript@5.9.3
     vite: 8.3.6
     vitest: 4.1.11
@@ -46,7 +51,7 @@ overrides:
   "@lexical/text": 0.53.0
   "@lexical/utils": 0.53.0
   "@lexical/yjs": 0.53.0
-  "@nativescript-community/vite-octane>esbuild": 0.27.7
+  "@octane-xplat/vite-octane>esbuild": 0.27.7
   "@nativescript/vite>esbuild": 0.27.7
   "@nativescript/vite>typescript": 5.9.3
   "@tiptap/core": 3.32.2
@@ -82,21 +87,23 @@ overrides:
   regenerate: 1.5.0
   vite>esbuild: 0.27.7
 patchedDependencies:
-  octane@0.16.3: patches/octane@0.16.3.patch
+  octane@0.23.2: patches/octane@0.23.2.patch
   "@nativescript/core@9.1.3": patches/@nativescript__core@9.1.3.patch
-  "@octane-xplat/nativescript-mason-core@1.0.0-beta.7": patches/@octane-xplat__nativescript-mason-core@1.0.0-beta.7.patch
+  "@octane-xplat/nativescript-mason-core@1.0.0-beta.13": patches/@octane-xplat__nativescript-mason-core@1.0.0-beta.13.patch
   css@3.0.0: patches/css@3.0.0.patch
   "@nativescript/vite@8.0.20": patches/@nativescript__vite@8.0.20.patch
-  "@nativescript-community/octane@0.2.5": patches/@nativescript-community__octane@0.2.5.patch
-  "@nativescript-community/vite-octane@0.2.1": patches/@nativescript-community__vite-octane@0.2.1.patch
-  "@octanejs/tiptap@0.0.62": patches/@octanejs__tiptap@0.0.62.patch
+  "@octanejs/tiptap@0.0.63": patches/@octanejs__tiptap@0.0.63.patch
   "@nativescript/doctor@2.0.18": patches/@nativescript__doctor@2.0.18.patch
   "@sveltejs/acorn-typescript@1.0.13": patches/@sveltejs__acorn-typescript@1.0.13.patch
   "@nativescript-community/sqlite-bridge@4.1.1": patches/@nativescript-community__sqlite-bridge@4.1.1.patch
+  "@nstudio/nativescript-exoplayer@6.2.0": patches/@nstudio__nativescript-exoplayer@6.2.0.patch
+  "@octanejs/lexical@0.2.13": patches/@octanejs__lexical@0.2.13.patch
+  "@tsrx/content-mapper@0.1.2": patches/@tsrx__content-mapper@0.1.2.patch
 allowUnusedPatches: true
 allowBuilds:
   "@nativescript/core": false
   "@octane-xplat/cli": true
+  octane-xplat: true
   "@parcel/watcher": true
   esbuild: true
   nativescript: true
@@ -105,3 +112,29 @@ nodeLinker: hoisted
 saveExact: true
 # Keep optional local links active when running scripts. Install explicitly after dependency edits.
 verifyDepsBeforeRun: false
+minimumReleaseAgeExclude:
+  - '@octane-xplat/camera@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli-native-darwin-arm64@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli-native-darwin-x64@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli-native-linux-arm64@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli-native-linux-x64@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli-native-win32-x64@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/cli@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/css-engine@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/devtools@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/docs-search@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/icons@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/jsx@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/lib@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/lint@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/macos-appkit@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/macos-build@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/nativescript-octane@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/platform@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/pretext@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/tweaks@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/ui@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/vite-octane@0.0.0-nightly.g852be0c'
+  - '@octane-xplat/workshop@0.0.0-nightly.g852be0c'
+  - create-octane-xplat@0.0.0-nightly.g852be0c
+  - octane-xplat@0.0.0-nightly.g852be0c
