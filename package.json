@@ -28,10 +28,12 @@
 		"@nativescript-community/octane": "catalog:xplat",
 		"@nativescript/core": "catalog:xplat",
 		"@octane-xplat/jsx": "catalog:xplat",
+		"@octane-xplat/lingui": "0.19.0",
 		"@octane-xplat/nativescript-mason-core": "catalog:xplat",
 		"@octane-xplat/platform": "catalog:xplat",
 		"@octane-xplat/ui": "catalog:xplat",
 		"@valor/nativescript-websockets": "catalog:xplat",
+		"date-fns": "4.4.0",
 		"octane": "catalog:xplat"
 	},
 	"devDependencies": {

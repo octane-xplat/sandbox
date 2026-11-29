@@ -153,32 +153,38 @@ importers:
     dependencies:
       '@nativescript-community/octane':
         specifier: catalog:xplat
-        version: 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+        version: 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@nativescript/core':
         specifier: catalog:xplat
         version: 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
       '@octane-xplat/jsx':
         specifier: catalog:xplat
-        version: 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+        version: 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octane-xplat/lingui':
+        specifier: 0.19.0
+        version: 0.19.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript-community/octane@0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@octane-xplat/nativescript-mason-core':
         specifier: catalog:xplat
         version: 1.0.0-beta.7(patch_hash=d6221207936b8b433bfd3a4f174a4f8dea33c62bbe8b4542f1fb583e73fa35c1)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))
       '@octane-xplat/platform':
         specifier: catalog:xplat
-        version: 0.20.0(f776578f60c284dd1fb14396957b2f74)
+        version: 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
       '@octane-xplat/ui':
         specifier: catalog:xplat
-        version: 0.20.0(f776578f60c284dd1fb14396957b2f74)
+        version: 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
       '@valor/nativescript-websockets':
         specifier: catalog:xplat
         version: 2.0.3
+      date-fns:
+        specifier: 4.4.0
+        version: 4.4.0
       octane:
         specifier: catalog:xplat
-        version: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+        version: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
     devDependencies:
       '@nativescript-community/vite-octane':
         specifier: catalog:xplat
-        version: 0.2.1(patch_hash=76086d1dcfd0d58d9445667bf0433aeb2d3a7804e1e2357c5d244a57cc53888d)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@nativescript/vite@8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1))(@octanejs/vite-plugin@0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+        version: 0.2.1(patch_hash=76086d1dcfd0d58d9445667bf0433aeb2d3a7804e1e2357c5d244a57cc53888d)(486a1da5f2918fe7fc4659899aef55c7)
       '@nativescript/android':
         specifier: catalog:xplat
         version: 9.1.1
@@ -190,16 +196,16 @@ importers:
         version: 9.1.4
       '@nativescript/unit-test-runner':
         specifier: catalog:xplat
-        version: 5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
+        version: 5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
       '@nativescript/vite':
         specifier: catalog:xplat
-        version: 8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)
+        version: 8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(jiti@2.7.0)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)
       '@octane-xplat/workshop':
         specifier: catalog:xplat
-        version: 0.20.0(a980d07210fa73b911d39a64daec2ade)
+        version: 0.20.0(f346e785e59db47d81fa1aebd6fd317b)
       '@octanejs/vite-plugin':
         specifier: catalog:xplat
-        version: 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+        version: 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       '@tsrx/oxc':
         specifier: catalog:xplat
         version: 0.20.0
@@ -211,16 +217,16 @@ importers:
         version: 9.1.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       octane-xplat:
         specifier: catalog:xplat
-        version: 0.20.0(@types/node@26.6.6)(esbuild@0.27.7)(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(oxlint-tsgolint@7.0.2005)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+        version: 0.20.0(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(oxlint-tsgolint@7.0.2005)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
       typescript-classic:
         specifier: catalog:xplat
         version: typescript@5.9.3
       vite:
         specifier: catalog:xplat
-        version: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
       vitest:
         specifier: catalog:xplat
-        version: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
 
 packages:
 
@@ -869,6 +875,39 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@formatjs/bigdecimal@0.2.7':
+    resolution: {integrity: sha512-B4+XY/e4u5v261r3a37Kq2ax91gPZSKGyVpx8X5dygAggLlUz+6MeBpmAhaBFGB8WQ4JB1qD+QtKHk9aJkEb9Q==}
+
+  '@formatjs/fast-memoize@3.1.7':
+    resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
+
+  '@formatjs/intl-collator@0.2.9':
+    resolution: {integrity: sha512-e2/Usk7R4FPZ0yCz9nDaCmo/DgOfvJoMXCwFtYjKBbUXeD/Gccv5j9XctDcx41sYh3uNV9BiWSWNjbRZfOvCRQ==}
+
+  '@formatjs/intl-datetimeformat@7.8.2':
+    resolution: {integrity: sha512-5iCy2mXr6cpEd4N87HLVbN2zRz71dRLMmI8hMY9IgAVaob5fsVocEah6T4w3pPUVYz/aDO2TFGXErPY3JAEUsQ==}
+
+  '@formatjs/intl-getcanonicallocales@3.2.12':
+    resolution: {integrity: sha512-THqQLTJUH2z2A7oE1guW8VzpGpsGFxwWZ+l8cI8Bk75xUU8DxtJoLfKl+5a6fYK26GeDWDWE0UbDhE5SwcLoFg==}
+
+  '@formatjs/intl-listformat@8.3.15':
+    resolution: {integrity: sha512-dZEUYngBoAWLgYXvoBX3P6jIk5cg2rva7p5ZJTTn4lsCx/9abUKoPI2Wf59twxl5jgw1SDQMR1MBzJ7oiHwffw==}
+
+  '@formatjs/intl-locale@5.3.12':
+    resolution: {integrity: sha512-bI5CrvuC6A5PMOIiHX+6ETTHXzUofHw1U/fkI59sQJ+BFbkglxIVVncFPxHf4IHmAqAs/Rlp2bdzTEcLaq2tQw==}
+
+  '@formatjs/intl-localematcher@0.9.0':
+    resolution: {integrity: sha512-Z7TD3ssNry1Av1dVDoq/mzpxGyxqWwU0ClWEo+BB3k0JQTeQvUGmeK9WZGYvlqStS0UqkaKXk3dfjsb6NaHAxw==}
+
+  '@formatjs/intl-numberformat@9.4.3':
+    resolution: {integrity: sha512-absVu2I7FlWl+Buictw2PL8Fl385uab3bEA3TCCTu+0DBHHFE+RTbmPmj0nUVO82U1b2Qw3/OA2I7KKLI48EpQ==}
+
+  '@formatjs/intl-pluralrules@6.3.16':
+    resolution: {integrity: sha512-iOqCpBM2fo7bbbWqno+yN9WioepV01N2q3KawFZhRYADzijpzmIIA6cbFXrriCI1Mt2q5c7mceiKHoQkEFf0/Q==}
+
+  '@formatjs/intl-supportedvaluesof@2.3.11':
+    resolution: {integrity: sha512-oRzzAbJA08psr6AO0jgXAdx4HZ2vGNeja1fgaio2R2ne8DLtGPV+fa3gxI/t8J2dNPOndrwVAZVVfbH6GDFDwA==}
+
   '@foxt/js-srp@0.0.3-patch2':
     resolution: {integrity: sha512-mCjMIf+/mwmuzSGr8CWWQDjDUqMBnw9TBnzfcBUTR2ySPoXcg6Pfb4/WPklY1TwY3Pe3f3r8q6hzWvvogInuug==}
 
@@ -893,6 +932,14 @@ packages:
   '@istanbuljs/schema@0.1.6':
     resolution: {integrity: sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw==}
     engines: {node: '>=8'}
+
+  '@jest/schemas@29.6.3':
+    resolution: {integrity: sha512-mo5j5X+jIZmJQveBKeS/clAueipV7KgiX1vMgCxam1RNYiqE1w62n0/tJJnHtjW8ZHcQco5gY85jA3mi0L+nSA==}
+    engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+
+  '@jest/types@29.6.3':
+    resolution: {integrity: sha512-u3UPsIilWKOM3F9CXtrG8LEJmNxwoCQC/XVj4IKYXvvpx7QIi/Kg1LI5uDmDpKlac62NUtX7eLjRh+jVZcLOzw==}
+    engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
   '@jimp/core@1.6.1':
     resolution: {integrity: sha512-+BoKC5G6hkrSy501zcJ2EpfnllP+avPevcBfRcZe/CW+EwEfY6X1EZ8QWyT7NpDIvEEJb1fdJnMMfUnFkxmw9A==}
@@ -1033,6 +1080,38 @@ packages:
 
   '@kwsites/promise-deferred@1.1.1':
     resolution: {integrity: sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw==}
+
+  '@lingui/babel-plugin-lingui-macro@6.10.1':
+    resolution: {integrity: sha512-AQs7UsweJS+JMb1ySzETHFktdgwmdQaJM7B9WWVvuhJv0BtiI/S/XJcl2Nyh93mvWD3HArIFRWECKnZ0y5lIeQ==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@babel/core': ^7.20.12 || ^8.0.0
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+
+  '@lingui/conf@6.10.1':
+    resolution: {integrity: sha512-utgrZY0AUj08dLi/9jSrR0chwBlvPKjGGDCPHR1UHCVZb/EIxskbITiCVITUfVuxp5+FMSPMm0V1lzF1Q86qlg==}
+    engines: {node: '>=22.19.0'}
+
+  '@lingui/core@6.10.1':
+    resolution: {integrity: sha512-s2b2yyXBwNFdKz5r3S9zaGLlJpSTH3+k+q0RGQr/TbjoTDsuTCMbHHT6stTWj377/4p/E3UTOrIy7r7J5jTGUA==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      babel-plugin-macros: 2 || 3
+    peerDependenciesMeta:
+      babel-plugin-macros:
+        optional: true
+
+  '@lingui/message-utils@6.10.1':
+    resolution: {integrity: sha512-IzCtKG+wtC0uMFs7pONVAFscHzQN0FjW6RG7DULVJcHaLmH/hOGc7QpGX7Jzm7d8QguDfUM0QmSwFwLkYDmNvQ==}
+    engines: {node: '>=22.19.0'}
+
+  '@messageformat/date-skeleton@1.1.0':
+    resolution: {integrity: sha512-rmGAfB1tIPER+gh3p/RgA+PVeRE/gxuQ2w4snFWPF5xtb5mbWR7Cbw7wCOftcUypbD6HVoxrVdyyghPm3WzP5A==}
+
+  '@messageformat/parser@5.2.0':
+    resolution: {integrity: sha512-sc3hNZ0JtC32GhL5nUgPbh2ilcwji4G+Vmj/vhMd8hZaH//NDOvkfwKK1mFnRWG5h2DpksN8xr/HB5/+vMg3iw==}
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -1296,6 +1375,15 @@ packages:
     resolution: {integrity: sha512-4+TyxSsGPZ9qlUaKCiuNWPa7UAjKMy19V4vGXZsu6yE9IHJ3FI46BFsEf9p07cj/VennEWZU5ezAz6r8hi5rfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
+  '@octane-xplat/jsx@0.19.0':
+    resolution: {integrity: sha512-3pOv9lvaIuoFKP0FMpj7yw+4yq6lFDqmBJ+IZXSwkR0dZuU8FlxFV2aiA1NIpvFy+6jCFZjjj4es1iUNzibftg==}
+    peerDependencies:
+      '@nativescript/core': '>=9.1.0 <10'
+      octane: '>=0.6.3 <1'
+    peerDependenciesMeta:
+      '@nativescript/core':
+        optional: true
+
   '@octane-xplat/jsx@0.20.0':
     resolution: {integrity: sha512-ejVfwpsg3S58IzJQlaAW9oYa3XD50Z4Q6Pct35sB1eQqtlMFpUvimq8T4TD301Ub2QkUvfg43zxDkqs90mVt3Q==}
     peerDependencies:
@@ -1307,6 +1395,23 @@ packages:
 
   '@octane-xplat/lib@0.20.0':
     resolution: {integrity: sha512-iRB3nd70zerlRcx96FTqA5EW4CA9GaA6xYjQvl6GFbdLqCAgEkUsIhdBQOJnIiEoQgzc4bXwNYrQk0Fqo6ZHCg==}
+
+  '@octane-xplat/lingui@0.19.0':
+    resolution: {integrity: sha512-gwxZcfmZPiG1gBCHPDwQmeEQAXiQmcXgE0nifP8qz9AHZkOTMA5S/GOO0f9dm4Kf7XXQ05Z82fX3cVC8Jm+rZA==}
+    peerDependencies:
+      '@lingui/cli': '>=6.5.0 <7'
+      '@nativescript-community/octane': '>=0.2.1 <1'
+      '@nativescript/core': '>=9.1.0 <10'
+      octane: '>=0.6.3 <1'
+    peerDependenciesMeta:
+      '@lingui/cli':
+        optional: true
+      '@nativescript-community/octane':
+        optional: true
+      '@nativescript/core':
+        optional: true
+      octane:
+        optional: true
 
   '@octane-xplat/lint@0.20.0':
     resolution: {integrity: sha512-uKgNZ/v60zd5+fexS7cgpecddtApii0AtlzKIzryplX57QHaCYioJgxRB3XYmDfe2wYe5g+yCLXTDbzB5KI2Kg==}
@@ -2429,6 +2534,9 @@ packages:
   '@simple-git/argv-parser@1.1.1':
     resolution: {integrity: sha512-Q9lBcfQ+VQCpQqGJFHe5yooOS5hGdLFFbJ5R+R5aDsnkPCahtn1hSkMcORX65J2Z5lxSkD0lQorMsncuBQxYUw==}
 
+  '@sinclair/typebox@0.27.12':
+    resolution: {integrity: sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g==}
+
   '@sindresorhus/is@4.6.0':
     resolution: {integrity: sha512-t09vSN3MdfsyCHoFcTRCH/iUtG7OJ0CsjzB8cjAmKc/va/kIgeDI/TxsigdncE/4be734m0cvIYwNaV4i2XqAw==}
     engines: {node: '>=10'}
@@ -2574,6 +2682,15 @@ packages:
   '@types/gensync@1.0.5':
     resolution: {integrity: sha512-MbsRCT7mTikHwKZ0X+LVUTLRrZZRLipTuXEO9qOYO+zmjMVk81axyClMROf6uoPD9MRVu46bx8zoR0Ad9q3NAg==}
 
+  '@types/istanbul-lib-coverage@2.0.6':
+    resolution: {integrity: sha512-2QF/t/auWm0lsy8XtKVPG19v3sSOQlJe/YHZgfjb/KBBHOGSV+J2q/S671rcq9uTBrLAXmZpqJiaQbMT+zNU1w==}
+
+  '@types/istanbul-lib-report@3.0.3':
+    resolution: {integrity: sha512-NQn7AHQnk/RSLOxrBbGyJM/aVQ+pjj5HCgasFxc0K/KhoATfQ/47AyUl15I2yBUpihjmas+a+VJBOqecrFH+uA==}
+
+  '@types/istanbul-reports@3.0.4':
+    resolution: {integrity: sha512-pk2B1NWalF9toCRu6gjBzR69syFjP4Od8WRAX+0mmf9lAjCRicLOWc+ZrxZHx/0XRjotgkF9t6iaMJ+aXcOdZQ==}
+
   '@types/jsesc@2.5.1':
     resolution: {integrity: sha512-9VN+6yxLOPLOav+7PwjZbxiID2bVaeq0ED4qSQmdQTdjnXJSaCVKTR58t15oqH1H5t8Ng2ZX1SabJVoN9Q34bw==}
 
@@ -2588,6 +2705,12 @@ packages:
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+
+  '@types/yargs-parser@21.0.3':
+    resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
+
+  '@types/yargs@17.0.35':
+    resolution: {integrity: sha512-qUHkeCyQFxMXg79wQfTtfndEC+N9ZZg76HJftDJp+qH2tV7Gj4OJi7l+PiWwJ+pWtW8GwSmqsDj/oymhrTWXjg==}
 
   '@typescript/typescript-aix-ppc64@7.1.0-beta':
     resolution: {integrity: sha512-DXDG+jIWxBHGdoO70tcHON33rCnSzsEZj9P13oyf/r/KEGIo6awsdSNVNjAw0uMwEpqRu75IrgCcW58YcVkZHg==}
@@ -3055,6 +3178,10 @@ packages:
     resolution: {integrity: sha512-L28STB170nwWS63UjtlEOE3dldQApaJXZkOI1uMFfzf3rRuPegHaHesyee+YxQ+W6SvRDQV6UrdOdRiR153wJg==}
     engines: {node: '>=6'}
 
+  camelcase@6.3.0:
+    resolution: {integrity: sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA==}
+    engines: {node: '>=10'}
+
   caniuse-lite@1.0.30001823:
     resolution: {integrity: sha512-TQ5s/djDjNk1axreUW+4rULH+BmdCMLiJkhaXnO5wqivG7tITkSUj4ItIdzqdZHKaXcHAV8dhH3JxOM7/7bwqw==}
 
@@ -3205,6 +3332,9 @@ packages:
   data-urls@7.0.0:
     resolution: {integrity: sha512-23XHcCF+coGYevirZceTVD7NdJOqVn+49IHyxgszm+JIiHLoB2TkmPtsYkNWT1pvRSGkc35L6NHs0yHkN2SumA==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+
+  date-fns@4.4.0:
+    resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
 
   date-format@4.0.14:
     resolution: {integrity: sha512-39BOQLs9ZjKh0/patS9nrT8wc3ioX3/eA/zgbKNopnF2wCqJEoxywwwElATYvRsXdnOxA/OQeQoFZ3rFjVajhg==}
@@ -3748,6 +3878,14 @@ packages:
     resolution: {integrity: sha512-Vtgk7L/R2JHyyGW07spoFlB8/lpjiOLTjMdms6AFMraYt3BaJauod/NGrfnVG/y4Ix1JEuMRPDPEj2ua+zz1/Q==}
     engines: {node: '>=10'}
 
+  jest-get-type@29.6.3:
+    resolution: {integrity: sha512-zrteXnqYxfQh7l5FHyL38jL39di8H8rHoecLH3JNxH3BwOrBsNeabdap5e0I23lD4HHI8W5VFBZqG4Eaq5LNcw==}
+    engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+
+  jest-validate@29.7.0:
+    resolution: {integrity: sha512-ZB7wHqaRGVw/9hST/OuFUReG7M8vKeq0/J2egIGLdvjHCmYqGARhzXmtgi+gVeZ5uXFF219aOc3Ls2yLg27tkw==}
+    engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+
   jest-worker@27.5.1:
     resolution: {integrity: sha512-7vuh85V5cdDofPyxn58nrPjBktZo0u9x1g8WtjQol+jZDaE+fhN+cIvTj11GndBnMnyfrUOG1sZQxCdjKh+DKg==}
     engines: {node: '>= 10.13.0'}
@@ -3756,8 +3894,15 @@ packages:
     resolution: {integrity: sha512-hNQh6rZtWfSVWSNVmvq87N5BPJsNH7k7I7qyrXf9DOma9xATQk3fsyHazCQe51nCjdkoWdTmh0vD7bjVSLoxxw==}
     engines: {node: '>=18'}
 
+  jiti@2.7.0:
+    resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
+    hasBin: true
+
   jpeg-js@0.4.4:
     resolution: {integrity: sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg==}
+
+  js-sha256@0.10.1:
+    resolution: {integrity: sha512-5obBtsz9301ULlsgggLg542s/jqtddfOpV5KJc4hajc9JV8GeY2gZHSVpYBn4nWqAUTJ9v+xwtbJ1mIBgIH5Vw==}
 
   js-tokens@10.0.0:
     resolution: {integrity: sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==}
@@ -3816,6 +3961,10 @@ packages:
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
+    engines: {node: '>=6'}
+
+  leven@3.1.0:
+    resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
     engines: {node: '>=6'}
 
   lightningcss-android-arm64@1.33.0:
@@ -4105,6 +4254,9 @@ packages:
     resolution: {integrity: sha512-+NsyUUAZDmo6YVHzL/stxSu3t9YS1iljliy3BSDrXJ/dkn1KYdmtZODGGjLcc9XLgVVpH4KshHB8XmZgMhaBXg==}
     engines: {node: '>=10'}
     hasBin: true
+
+  moo@0.5.3:
+    resolution: {integrity: sha512-m2fmM2dDm7GZQsY7KK2cme8agi+AAljILjQnof7p1ZMDe6dQ4bdnSMx0cPppudoeNv5hEFQirN6u+O4fDE0IWA==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -4490,6 +4642,7 @@ packages:
   postcss-selector-parser@7.2.0:
     resolution: {integrity: sha512-Khh/tERVBn0I1499dvBSHY0pWJloMJWUxDsOBM0CCDPAcVZ10Jl2L1qy1f19uEX22spa8Mv7DCdEQJc0cGwBhQ==}
     engines: {node: '>=4'}
+    deprecated: Double-escapes CSS Modules class names (#362). Use 7.2.1.
 
   postcss@8.5.32:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
@@ -4503,6 +4656,10 @@ packages:
   pretty-format@27.5.1:
     resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}
     engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}
+
+  pretty-format@29.7.0:
+    resolution: {integrity: sha512-Pdlw/oPxN+aXdmM9R00JVC9WVFoCLTKJvDVLgmJ+qAffBMxsV85l/Lu7sNx4zSzPyoL2euImuEwHhOXdEgNFZQ==}
+    engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
   proc-log@6.1.0:
     resolution: {integrity: sha512-iG+GYldRf2BQ0UDUAd6JQ/RwzaQy6mXmsk/IzlYyal4A4SNFw54MeH4/tLkF4I5WoWG9SQwuqWzS99jaFQHBuQ==}
@@ -4563,6 +4720,9 @@ packages:
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
+
+  react-is@18.3.1:
+    resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -5924,6 +6084,48 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.4.0
 
+  '@formatjs/bigdecimal@0.2.7': {}
+
+  '@formatjs/fast-memoize@3.1.7': {}
+
+  '@formatjs/intl-collator@0.2.9':
+    dependencies:
+      '@formatjs/intl-localematcher': 0.9.0
+
+  '@formatjs/intl-datetimeformat@7.8.2':
+    dependencies:
+      '@formatjs/bigdecimal': 0.2.7
+      '@formatjs/intl-localematcher': 0.9.0
+
+  '@formatjs/intl-getcanonicallocales@3.2.12': {}
+
+  '@formatjs/intl-listformat@8.3.15':
+    dependencies:
+      '@formatjs/intl-localematcher': 0.9.0
+
+  '@formatjs/intl-locale@5.3.12':
+    dependencies:
+      '@formatjs/intl-getcanonicallocales': 3.2.12
+      '@formatjs/intl-supportedvaluesof': 2.3.11
+
+  '@formatjs/intl-localematcher@0.9.0':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.7
+
+  '@formatjs/intl-numberformat@9.4.3':
+    dependencies:
+      '@formatjs/bigdecimal': 0.2.7
+      '@formatjs/intl-localematcher': 0.9.0
+
+  '@formatjs/intl-pluralrules@6.3.16':
+    dependencies:
+      '@formatjs/bigdecimal': 0.2.7
+      '@formatjs/intl-localematcher': 0.9.0
+
+  '@formatjs/intl-supportedvaluesof@2.3.11':
+    dependencies:
+      '@formatjs/fast-memoize': 3.1.7
+
   '@foxt/js-srp@0.0.3-patch2': {}
 
   '@gar/promise-retry@1.0.3': {}
@@ -5945,6 +6147,19 @@ snapshots:
       resolve-from: 5.0.0
 
   '@istanbuljs/schema@0.1.6': {}
+
+  '@jest/schemas@29.6.3':
+    dependencies:
+      '@sinclair/typebox': 0.27.12
+
+  '@jest/types@29.6.3':
+    dependencies:
+      '@jest/schemas': 29.6.3
+      '@types/istanbul-lib-coverage': 2.0.6
+      '@types/istanbul-reports': 3.0.4
+      '@types/node': 26.6.6
+      '@types/yargs': 17.0.35
+      chalk: 4.1.2
 
   '@jimp/core@1.6.1(supports-color@8.1.1)':
     dependencies:
@@ -6206,6 +6421,39 @@ snapshots:
 
   '@kwsites/promise-deferred@1.1.1': {}
 
+  '@lingui/babel-plugin-lingui-macro@6.10.1(@babel/core@7.29.13(supports-color@8.1.1))':
+    dependencies:
+      '@lingui/conf': 6.10.1
+      '@lingui/message-utils': 6.10.1
+    optionalDependencies:
+      '@babel/core': 7.29.13(supports-color@8.1.1)
+
+  '@lingui/conf@6.10.1':
+    dependencies:
+      jest-validate: 29.7.0
+      jiti: 2.7.0
+      lilconfig: 3.1.5
+      normalize-path: 3.0.0
+
+  '@lingui/core@6.10.1(@babel/core@7.29.13(supports-color@8.1.1))':
+    dependencies:
+      '@lingui/babel-plugin-lingui-macro': 6.10.1(@babel/core@7.29.13(supports-color@8.1.1))
+      '@lingui/message-utils': 6.10.1
+    transitivePeerDependencies:
+      - '@babel/core'
+
+  '@lingui/message-utils@6.10.1':
+    dependencies:
+      '@messageformat/date-skeleton': 1.1.0
+      '@messageformat/parser': 5.2.0
+      js-sha256: 0.10.1
+
+  '@messageformat/date-skeleton@1.1.0': {}
+
+  '@messageformat/parser@5.2.0':
+    dependencies:
+      moo: 0.5.3
+
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)':
     dependencies:
       '@emnapi/core': 1.11.0
@@ -6220,17 +6468,17 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@nativescript-community/octane@0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
+  '@nativescript-community/octane@0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
     dependencies:
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
 
-  ? '@nativescript-community/vite-octane@0.2.1(patch_hash=76086d1dcfd0d58d9445667bf0433aeb2d3a7804e1e2357c5d244a57cc53888d)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@nativescript/vite@8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1))(@octanejs/vite-plugin@0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))'
-  : dependencies:
-      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
-      '@nativescript/vite': 8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)
-      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+  '@nativescript-community/vite-octane@0.2.1(patch_hash=76086d1dcfd0d58d9445667bf0433aeb2d3a7804e1e2357c5d244a57cc53888d)(486a1da5f2918fe7fc4659899aef55c7)':
+    dependencies:
+      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@nativescript/vite': 8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(jiti@2.7.0)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)
+      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@nativescript/core'
       - octane
@@ -6276,7 +6524,7 @@ snapshots:
       '@nativescript/types-android': 9.1.1
       '@nativescript/types-ios': 9.1.3
 
-  '@nativescript/unit-test-runner@5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))':
+  '@nativescript/unit-test-runner@5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))':
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/runner': 4.1.11
@@ -6284,7 +6532,7 @@ snapshots:
       babel-plugin-istanbul: 7.0.1(supports-color@8.1.1)
       birpc: 2.9.0
       flatted: 3.4.4
-      vitest: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      vitest: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       ws: 8.22.2
     optionalDependencies:
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
@@ -6295,7 +6543,7 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@nativescript/vite@8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)':
+  '@nativescript/vite@8.0.20(patch_hash=01b7e7c4ae757b7aaf5286763eb42b3db39436e165edf58c4d8227c05c65ce93)(@types/node@26.6.6)(jiti@2.7.0)(supports-color@8.1.1)(terser@5.51.2)(typescript@5.9.3)(yaml@2.9.1)':
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@babel/generator': 7.29.13
@@ -6311,8 +6559,8 @@ snapshots:
       esbuild: 0.27.7
       minimist: 1.2.8
       sass: 1.108.1
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
-      vite-plugin-static-copy: 4.1.1(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite-plugin-static-copy: 4.1.1(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       ws: 8.22.2
     optionalDependencies:
       typescript: 5.9.3
@@ -6463,15 +6711,15 @@ snapshots:
       node-gyp: 12.4.0
       proc-log: 6.1.0
 
-  '@octane-xplat/camera@0.20.0(f776578f60c284dd1fb14396957b2f74)':
+  '@octane-xplat/camera@0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)':
     dependencies:
-      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
-      '@octane-xplat/platform': 0.20.0(f776578f60c284dd1fb14396957b2f74)
+      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octane-xplat/platform': 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
       mediabunny: 1.62.1
     optionalDependencies:
-      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@nativescript/types-android'
       - '@nativescript/types-ios'
@@ -6493,7 +6741,7 @@ snapshots:
   '@octane-xplat/cli-native-win32-x64@0.20.0':
     optional: true
 
-  '@octane-xplat/cli@0.20.0':
+  '@octane-xplat/cli@0.20.0(jiti@2.7.0)':
     dependencies:
       '@babel/core': 8.1.0
       '@babel/plugin-transform-unicode-property-regex': 8.0.1(@babel/core@8.1.0)
@@ -6508,7 +6756,7 @@ snapshots:
       jsonc-parser: 3.3.1
       marked: 18.1.2
       postcss: 8.5.32
-      postcss-load-config: 6.0.1(postcss@8.5.32)(yaml@2.9.1)
+      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.32)(yaml@2.9.1)
       wawoff2: 2.0.1
       yaml: 2.9.1
     optionalDependencies:
@@ -6569,13 +6817,38 @@ snapshots:
       - svelte
       - vite-plus
 
-  '@octane-xplat/jsx@0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
+  '@octane-xplat/jsx@0.19.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
     dependencies:
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+    optionalDependencies:
+      '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
+
+  '@octane-xplat/jsx@0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
+    dependencies:
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
     optionalDependencies:
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
 
   '@octane-xplat/lib@0.20.0': {}
+
+  '@octane-xplat/lingui@0.19.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript-community/octane@0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
+    dependencies:
+      '@formatjs/intl-collator': 0.2.9
+      '@formatjs/intl-datetimeformat': 7.8.2
+      '@formatjs/intl-getcanonicallocales': 3.2.12
+      '@formatjs/intl-listformat': 8.3.15
+      '@formatjs/intl-locale': 5.3.12
+      '@formatjs/intl-numberformat': 9.4.3
+      '@formatjs/intl-pluralrules': 6.3.16
+      '@lingui/core': 6.10.1(@babel/core@7.29.13(supports-color@8.1.1))
+      '@octane-xplat/jsx': 0.19.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+    optionalDependencies:
+      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@babel/core'
+      - babel-plugin-macros
 
   '@octane-xplat/lint@0.20.0(oxlint-tsgolint@7.0.2005)':
     dependencies:
@@ -6593,26 +6866,26 @@ snapshots:
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
       '@nativescript/font-manager': 1.0.20
 
-  '@octane-xplat/platform@0.20.0(f776578f60c284dd1fb14396957b2f74)':
+  '@octane-xplat/platform@0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)':
     dependencies:
-      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@octane-xplat/lib': 0.20.0
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
     optionalDependencies:
-      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
       '@nativescript/types-android': 9.1.1
       '@nativescript/types-ios': 9.1.3
-      '@nativescript/unit-test-runner': 5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
-      vitest: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      '@nativescript/unit-test-runner': 5.0.0(@babel/core@7.29.13(supports-color@8.1.1))(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(@vitest/runner@4.1.11)(supports-color@8.1.1)(vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(webpack@5.112.2(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
+      vitest: 4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
 
-  '@octane-xplat/ui@0.20.0(f776578f60c284dd1fb14396957b2f74)':
+  '@octane-xplat/ui@0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)':
     dependencies:
-      '@octane-xplat/camera': 0.20.0(f776578f60c284dd1fb14396957b2f74)
-      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octane-xplat/camera': 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
+      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@octane-xplat/lib': 0.20.0
-      '@octane-xplat/platform': 0.20.0(f776578f60c284dd1fb14396957b2f74)
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      '@octane-xplat/platform': 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
     optionalDependencies:
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
     transitivePeerDependencies:
@@ -6623,20 +6896,20 @@ snapshots:
       - '@nativescript/unit-test-runner'
       - vitest
 
-  '@octane-xplat/workshop@0.20.0(a980d07210fa73b911d39a64daec2ade)':
+  '@octane-xplat/workshop@0.20.0(f346e785e59db47d81fa1aebd6fd317b)':
     dependencies:
-      '@octane-xplat/cli': 0.20.0
-      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
-      '@octane-xplat/platform': 0.20.0(f776578f60c284dd1fb14396957b2f74)
-      '@octane-xplat/ui': 0.20.0(f776578f60c284dd1fb14396957b2f74)
-      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      '@octane-xplat/cli': 0.20.0(jiti@2.7.0)
+      '@octane-xplat/jsx': 0.20.0(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octane-xplat/platform': 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
+      '@octane-xplat/ui': 0.20.0(7f4cb21fc6606c453d9e28b09c9ee4b3)
+      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       storybook: 10.6.6(@types/react@19.3.0)(prettier@3.9.6)(react@19.3.1)
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@nativescript-community/octane': 0.2.5(patch_hash=805d9e6a1efd866fb1ff7b5329751c8791e7c69e49823d7af2c341fa9eec3abb)(@nativescript/core@9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8))(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@nativescript/core': 9.1.3(patch_hash=87a7b2e3697816bf80f0265d19afe5a44c0bb73bf5af0674e187f3e52316b3d8)
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@nativescript/types-android'
       - '@nativescript/types-ios'
@@ -6653,18 +6926,18 @@ snapshots:
       - vite-plus
       - vitest
 
-  '@octanejs/app-core@0.2.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
+  '@octanejs/app-core@0.2.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))':
     dependencies:
       '@ripple-ts/adapter': 0.4.7
       esbuild: 0.28.2
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
 
-  '@octanejs/vite-plugin@0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))':
+  '@octanejs/vite-plugin@0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))':
     dependencies:
-      '@octanejs/app-core': 0.2.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
+      '@octanejs/app-core': 0.2.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))
       '@ripple-ts/adapter': 0.4.7
-      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      octane: 0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
 
   '@oxc-parser/binding-android-arm-eabi@0.127.0':
     optional: true
@@ -7232,6 +7505,8 @@ snapshots:
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
+  '@sinclair/typebox@0.27.12': {}
+
   '@sindresorhus/is@4.6.0': {}
 
   '@standard-schema/spec@1.1.0': {}
@@ -7387,6 +7662,16 @@ snapshots:
 
   '@types/gensync@1.0.5': {}
 
+  '@types/istanbul-lib-coverage@2.0.6': {}
+
+  '@types/istanbul-lib-report@3.0.3':
+    dependencies:
+      '@types/istanbul-lib-coverage': 2.0.6
+
+  '@types/istanbul-reports@3.0.4':
+    dependencies:
+      '@types/istanbul-lib-report': 3.0.3
+
   '@types/jsesc@2.5.1': {}
 
   '@types/json-schema@7.0.15': {}
@@ -7400,6 +7685,12 @@ snapshots:
   '@types/react@19.3.0':
     dependencies:
       csstype: 3.2.3
+
+  '@types/yargs-parser@21.0.3': {}
+
+  '@types/yargs@17.0.35':
+    dependencies:
+      '@types/yargs-parser': 21.0.3
 
   '@typescript/typescript-aix-ppc64@7.1.0-beta':
     optional: true
@@ -7492,13 +7783,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.11(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.11(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -7858,6 +8149,8 @@ snapshots:
 
   camelcase@5.3.1: {}
 
+  camelcase@6.3.0: {}
+
   caniuse-lite@1.0.30001823: {}
 
   chai@5.3.3:
@@ -8016,6 +8309,8 @@ snapshots:
       whatwg-url: 16.0.1(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - '@noble/hashes'
+
+  date-fns@4.4.0: {}
 
   date-format@4.0.14: {}
 
@@ -8550,6 +8845,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  jest-get-type@29.6.3: {}
+
+  jest-validate@29.7.0:
+    dependencies:
+      '@jest/types': 29.6.3
+      camelcase: 6.3.0
+      chalk: 4.1.2
+      jest-get-type: 29.6.3
+      leven: 3.1.0
+      pretty-format: 29.7.0
+
   jest-worker@27.5.1:
     dependencies:
       '@types/node': 26.6.6
@@ -8588,7 +8894,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  jiti@2.7.0: {}
+
   jpeg-js@0.4.4: {}
+
+  js-sha256@0.10.1: {}
 
   js-tokens@10.0.0: {}
 
@@ -8647,6 +8957,8 @@ snapshots:
   just-diff@6.0.2: {}
 
   kleur@3.0.3: {}
+
+  leven@3.1.0: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -8863,6 +9175,8 @@ snapshots:
 
   mkdirp@3.0.1: {}
 
+  moo@0.5.3: {}
+
   ms@2.1.3: {}
 
   mute-stream@2.0.0: {}
@@ -9035,15 +9349,15 @@ snapshots:
 
   obug@3.0.0: {}
 
-  octane-xplat@0.20.0(@types/node@26.6.6)(esbuild@0.27.7)(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(oxlint-tsgolint@7.0.2005)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1):
+  octane-xplat@0.20.0(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(oxlint-tsgolint@7.0.2005)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1):
     dependencies:
-      '@octane-xplat/cli': 0.20.0
+      '@octane-xplat/cli': 0.20.0(jiti@2.7.0)
       '@octane-xplat/fmt': 0.3.0
       '@octane-xplat/lint': 0.20.0(oxlint-tsgolint@7.0.2005)
-      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      '@octanejs/vite-plugin': 0.5.0(octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       '@tsrx/oxc': 0.20.0
       typescript: 7.1.0-beta
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@typescript-eslint/types'
@@ -9063,7 +9377,7 @@ snapshots:
       - vite-plus
       - yaml
 
-  octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
+  octane@0.16.3(patch_hash=2de5920344fd7e9a6eb3524e8a6d4dc20d1a400bd7d1da8f53373a0a8eb61875)(@tsrx/oxc@0.20.0)(react@19.3.1)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
       '@tsrx/core': 0.5.5
       '@types/react': 19.3.0
@@ -9077,7 +9391,7 @@ snapshots:
       '@tsrx/oxc': 0.20.0
       react: 19.3.1
       typescript: 5.9.3
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@typescript-eslint/types'
 
@@ -9408,10 +9722,11 @@ snapshots:
 
   pngjs@7.0.0: {}
 
-  postcss-load-config@6.0.1(postcss@8.5.32)(yaml@2.9.1):
+  postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.32)(yaml@2.9.1):
     dependencies:
       lilconfig: 3.1.5
     optionalDependencies:
+      jiti: 2.7.0
       postcss: 8.5.32
       yaml: 2.9.1
 
@@ -9432,6 +9747,12 @@ snapshots:
       ansi-regex: 5.0.1
       ansi-styles: 5.2.0
       react-is: 17.0.2
+
+  pretty-format@29.7.0:
+    dependencies:
+      '@jest/schemas': 29.6.3
+      ansi-styles: 5.2.0
+      react-is: 18.3.1
 
   proc-log@6.1.0: {}
 
@@ -9491,6 +9812,8 @@ snapshots:
   queue-microtask@1.2.3: {}
 
   react-is@17.0.2: {}
+
+  react-is@18.3.1: {}
 
   react@19.3.1: {}
 
@@ -10012,15 +10335,15 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite-plugin-static-copy@4.1.1(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
+  vite-plugin-static-copy@4.1.1(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
       chokidar: 3.6.0
       p-map: 7.1.1
       picocolors: 1.1.1
       tinyglobby: 0.2.17
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
 
-  vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1):
+  vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -10031,14 +10354,15 @@ snapshots:
       '@types/node': 26.6.6
       esbuild: 0.27.7
       fsevents: 2.3.3
+      jiti: 2.7.0
       sass: 1.108.1
       terser: 5.51.2
       yaml: 2.9.1
 
-  vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
+  vitest@4.1.11(@types/node@26.6.6)(jsdom@30.1.1(@noble/hashes@2.4.0))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.11(vite@8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11
@@ -10055,7 +10379,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.3.6(@types/node@26.6.6)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.2)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.6

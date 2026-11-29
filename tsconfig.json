@@ -38,6 +38,7 @@
 		"skipLibCheck": true,
 		"allowImportingTsExtensions": true,
 		"paths": {
+			"#intl-probe-mode": ["./src/intl-mode.ts"],
 			"@nativescript/core": [
 				"./node_modules/@nativescript/core"
 			],

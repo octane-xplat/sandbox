@@ -6,6 +6,7 @@ import {
   xplatDevBridge,
   xplatNodeEnvDefine,
 } from 'octane-xplat/vite'
+import { intlProbeAliases } from './intl-probe.config.mts'
 
 // The web build. For native (iOS/Android), the same source runs through
 // @nativescript-community/vite-octane with `conditions: ['native']`, the
@@ -16,6 +17,7 @@ export default defineConfig(({ mode }) => ({
   define: xplatNodeEnvDefine(mode),
   server: { port: 5200 },
   resolve: {
+    alias: intlProbeAliases(),
     conditions: ['web'],
     // Suffix chain (first match wins): .web → shared → fallback.
     // xplatBoundary also uses this order for dependency optimization in dev.
