@@ -1,0 +1,17 @@
+{
+  "contentMappers": [{ "package": "@tsrx/content-mapper", "extensions": [".tsrx"] }],
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "customConditions": ["macos"],
+    "jsx": "preserve",
+    "jsxImportSource": "@octane-xplat/jsx",
+    "types": ["vite/client", "node"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["Options.tsrx", "FocusState.tsrx", "main.macos.ts", "vite.config.mts"]
+}

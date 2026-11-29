@@ -1,0 +1,11 @@
+.fixture-root {
+  padding: 20px;
+}
+
+.fixture-section {
+  gap: 8px;
+}
+
+.fixture-row {
+  min-height: 28px;
+}
