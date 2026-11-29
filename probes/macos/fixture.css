@@ -1,0 +1,20 @@
+.probe-root {
+  padding: 12px;
+}
+.probe-column {
+  width: 205px;
+  height: 280px;
+  flex-shrink: 0;
+}
+.probe-flex {
+  flex-basis: 0px;
+  min-height: 0px;
+}
+.probe-header {
+  height: 40px;
+  flex-shrink: 0;
+}
+.probe-row {
+  height: 40px;
+  flex-shrink: 0;
+}

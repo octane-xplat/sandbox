@@ -1,0 +1,21 @@
+{
+  "contentMappers": [
+    { "package": "octane-xplat", "extensions": [".tsrx"] }
+  ],
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true
+  },
+  "environments": {
+    "macos": {
+      "files": ["probes/macos/main.ts", "vite.config.macos.mts"],
+      "compilerOptions": { "types": ["vite/client"] }
+    }
+  }
+}

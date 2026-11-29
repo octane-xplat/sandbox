@@ -27,7 +27,9 @@
 	"dependencies": {
 		"@nativescript-community/octane": "catalog:xplat",
 		"@nativescript/core": "catalog:xplat",
+		"@nativescript/macos-node-api": "catalog:xplat",
 		"@octane-xplat/jsx": "catalog:xplat",
+		"@octane-xplat/macos-appkit": "catalog:xplat",
 		"@octane-xplat/nativescript-mason-core": "catalog:xplat",
 		"@octane-xplat/platform": "catalog:xplat",
 		"@octane-xplat/ui": "catalog:xplat",
@@ -41,6 +43,7 @@
 		"@nativescript/types": "catalog:xplat",
 		"@nativescript/unit-test-runner": "catalog:xplat",
 		"@nativescript/vite": "catalog:xplat",
+		"@octane-xplat/macos-build": "catalog:xplat",
 		"@octane-xplat/workshop": "catalog:xplat",
 		"@octanejs/vite-plugin": "catalog:xplat",
 		"@tsrx/oxc": "catalog:xplat",
@@ -60,5 +63,17 @@
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/octane-xplat/sandbox.git"
+	},
+	"xplat": {
+		"targets": {
+			"macos": {
+				"runtime": "appkit-node-api",
+				"dev": {
+					"productName": "Xplat Scroll Button Probe",
+					"viteConfig": "vite.config.macos.mts",
+					"bundleFile": "dist/macos/host.cjs"
+				}
+			}
+		}
 	}
 }
